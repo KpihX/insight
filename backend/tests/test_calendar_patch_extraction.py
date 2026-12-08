@@ -170,3 +170,36 @@ def test_nim_system_prompt_requires_bilingual_calendar_patch() -> None:
         "aujourd'hui",
     ):
         assert token in prompt
+
+
+def test_gmail_extract_text_reads_nested_body_data_and_html_fallback() -> None:
+    import base64
+    from sapient_api.api.google import _extract_text
+
+    def b64(text: str) -> str:
+        return base64.urlsafe_b64encode(text.encode("utf-8")).decode("ascii").rstrip("=")
+
+    plain_payload = {
+        "mimeType": "multipart/alternative",
+        "parts": [
+            {"mimeType": "text/plain", "body": {"data": b64("Revue technique jeudi 10 decembre 2026 de 11h00 a 12h00 en Salle A102.")}},
+            {"mimeType": "text/html", "body": {"data": b64("<p>HTML version</p>")}},
+        ],
+    }
+    assert "Salle A102" in _extract_text(plain_payload)
+
+    html_only_payload = {
+        "mimeType": "text/html",
+        "body": {"data": b64("<div>Bonjour,<br>merci de participer a la revue technique jeudi 10 decembre 2026 de 11h00 a 12h00 en Salle A102.</div>")},
+    }
+    extracted = _extract_text(html_only_payload)
+    assert "revue technique" in extracted
+    assert "Salle A102" in extracted
+    assert "<div>" not in extracted
+
+    patch = calendar_patch_from_text(extracted, "2026-12-08T21:00:00Z")
+    assert patch["should_render"] is True
+    assert patch["date"] == "2026-12-10"
+    assert patch["start_time"] == "11:00"
+    assert patch["end_time"] == "12:00"
+    assert patch["location"] == "Salle A102"

@@ -177,11 +177,25 @@ export function SchedulePatchProvider({ children }: { children: React.ReactNode 
   useEffect(() => {
     if (!currentToast) return;
 
-    const timeout = window.setTimeout(() => {
-      setCurrentToast(null);
-    }, 8400);
+    let timeout: number | null = null;
+    const arm = () => {
+      if (timeout !== null) {
+        window.clearTimeout(timeout);
+        timeout = null;
+      }
+      if (!document.hidden) {
+        timeout = window.setTimeout(() => {
+          setCurrentToast(null);
+        }, 8400);
+      }
+    };
 
-    return () => window.clearTimeout(timeout);
+    arm();
+    document.addEventListener('visibilitychange', arm);
+    return () => {
+      document.removeEventListener('visibilitychange', arm);
+      if (timeout !== null) window.clearTimeout(timeout);
+    };
   }, [currentToast]);
 
   useEffect(() => {

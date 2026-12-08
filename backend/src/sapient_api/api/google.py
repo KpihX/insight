@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import html
 import json
 import logging
 import os
+import re
 import secrets
 from datetime import UTC, datetime, timedelta
 from email.utils import parseaddr
@@ -317,7 +319,8 @@ async def delete_calendar_event(user: dict[str, Any], event_id: str) -> dict[str
 
 
 def _decode_body(payload: dict[str, Any]) -> str:
-    data = payload.get("data")
+    body_obj = payload.get("body")
+    data = (body_obj.get("data") if isinstance(body_obj, dict) else None) or payload.get("data")
     if not data:
         return ""
     try:
@@ -328,14 +331,34 @@ def _decode_body(payload: dict[str, Any]) -> str:
         return ""
 
 
-def _extract_text(payload: dict[str, Any]) -> str:
-    if payload.get("mimeType") == "text/plain":
-        return _decode_body(payload)
+def _strip_html(raw_html: str) -> str:
+    cleaned = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", raw_html)
+    cleaned = re.sub(r"(?i)<br\s*/?>|</p>|</div>|</li>|</tr>", "\n", cleaned)
+    cleaned = re.sub(r"<[^>]+>", " ", cleaned)
+    cleaned = html.unescape(cleaned)
+    return re.sub(r"[ \t\r\f\v]+", " ", cleaned).strip()
+
+
+def _extract_mime(payload: dict[str, Any], target_mime: str) -> str:
+    if str(payload.get("mimeType") or "").lower() == target_mime:
+        text = _decode_body(payload).strip()
+        if text:
+            return text
     for part in payload.get("parts") or []:
-        text = _extract_text(part)
+        text = _extract_mime(part, target_mime)
         if text:
             return text
     return ""
+
+
+def _extract_text(payload: dict[str, Any]) -> str:
+    plain = _extract_mime(payload, "text/plain")
+    if plain:
+        return plain
+    raw_html = _extract_mime(payload, "text/html")
+    if raw_html:
+        return _strip_html(raw_html)
+    return _decode_body(payload).strip()
 
 
 def _headers(message: dict[str, Any]) -> dict[str, str]:
@@ -360,7 +383,9 @@ async def _fetch_message(token: str, message_id: str) -> dict[str, Any]:
     from_name, from_address = parseaddr(headers.get("from", ""))
     to_line = headers.get("to", "")
     receivers = [parseaddr(item)[1] for item in to_line.split(",") if parseaddr(item)[1]]
-    body = _extract_text(message.get("payload") or {})
+    body = _extract_text(message.get("payload") or {}) or html.unescape(
+        str(message.get("snippet") or "")
+    ).strip()
     timestamp = headers.get("date") or ""
     try:
         moment = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))

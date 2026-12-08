@@ -65,7 +65,7 @@ _DATE_RELATIVE = re.compile(
 )
 _SCHEDULE_SIGNAL = re.compile(
     r"\b(meetings?|rendez[- ]?vous|rdv|réunions?|reunions?|sync(?:s|ing)?|"
-    r"reviews?|calls?|classes?|exams?|examen|appointments?|entretiens?|cours|"
+    r"reviews?|revues?|calls?|classes?|exams?|examen|appointments?|entretiens?|cours|"
     r"démo|demo|point|appel|lessons?|le[çc]on|s[ée]ances?|conf[ée]rences?|"
     r"workshops?|seminars?|interviews?|timetables?|schedules?|planning|"
     r"emploi du temps|briefings?)\b",
