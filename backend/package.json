@@ -4,10 +4,9 @@
   "description": "n8n-first backend for the sapient-ai school communication hub",
   "type": "module",
   "scripts": {
-    "start": "node wa-bridge.js",
-    "start:wa-bridge": "node wa-bridge.js",
-    "smoke:api": "./scripts/api_smoke_test.sh",
-    "deploy:local": "./scripts/local_deploy_runbook.sh"
+    "start": "node wa/bridge.mjs",
+    "start:wa-bridge": "node wa/bridge.mjs",
+    "smoke:api": "./scripts/api_smoke_test.sh"
   },
   "dependencies": {
     "@hapi/boom": "^10.0.1",

@@ -1,8 +1,8 @@
-# n8n workflow import set (v2.0)
+# n8n workflow import (v2.0)
 
-These three JSON files are exportable/importable n8n workflows with **fixed
-top-level IDs**, so re-importing is idempotent instead of creating duplicates.
-Compose/CI imports every `*.json` in this directory:
+This JSON file is the exportable/importable n8n ingestion workflow with a **fixed
+top-level ID** (`sapientAiPipeline01`), so re-importing is idempotent instead of creating duplicates.
+Compose/CI imports it directly:
 
 ```text
 n8n import:workflow --input=/import/workflows --separate
@@ -11,8 +11,6 @@ n8n import:workflow --input=/import/workflows --separate
 | Workflow | Fixed ID | Webhook paths | Target |
 | --- | --- | --- | --- |
 | `sapient-ai — Full Ingestion Pipeline v2.0` | `sapientAiPipeline01` | `POST /webhook/wa-event`, `/email-event` | `/internal/directories`, `/internal/classify`, `/internal/persist` |
-| `sapient-ai — Read API v2.0` | `sapientAiReadApi002` | `GET /webhook/dashboard/brief`, `/feed`, `/event` | `/dashboard/*` |
-| `sapient-ai — Action & Reset API v2.0` | `sapientAiActionApi3` | `POST /webhook/dashboard/action`, `/demo/reset` | `/dashboard/action`, `/demo/reset` |
 
 ## Ingestion pipeline
 
