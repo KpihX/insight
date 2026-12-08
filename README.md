@@ -96,12 +96,19 @@ For implementation work, always start in `frontend/` or `backend/`.
 The monorepo now ships a reproducible, provider-agnostic stack. See [ARCHITECTURE.md](ARCHITECTURE.md) for the full topology.
 
 ```text
-frontend/ (Vite + nginx)  ->  sapient-api (FastAPI)  ->  MongoDB + Qdrant
+frontend/ (Vite + nginx)  ->  sapient-api (FastAPI)  ->  MongoDB (only store)
                                        |
                                        +--> NVIDIA NIM (OpenAI-compatible, NVIDIA_API_KEY)
                                        +--> WhatsApp bridge (Baileys) + IMAP/SMTP mail
-                                       +--> n8n (auto-imported proxy workflows)
+                                       +--> n8n (full multi-node ingestion + read/action workflows)
+                                            via direct http://sapient-api:8000/internal/* calls
 ```
+
+The three auto-imported v2.0 workflows — `sapient-ai — Full Ingestion Pipeline v2.0`,
+`sapient-ai — Read API v2.0` and `sapient-ai — Action & Reset API v2.0` — run
+normalization, enrichment, classification and validation as real n8n nodes.
+They call the FastAPI `/internal/*` endpoints over `http://sapient-api:8000`
+with no environment-variable expressions, so the same files work locally and in production.
 
 Everything is configurable through root `.env` (template: `.env.example`) and `backend/config.jsonc`:
 
@@ -117,7 +124,7 @@ Ports             : docker-compose.override.example.yml (local only)
 cd sapient-ai
 make setup                  # copies .env + override templates, installs deps
 # fill NVIDIA_API_KEY in .env (optional locally: deterministic fallback is used)
-make up                     # builds and starts mongo, qdrant, api, wa-bridge, n8n, frontend
+make up                     # builds and starts mongo, api, wa-bridge, n8n, frontend
 make smoke                  # 9 published-API checks against http://localhost:8000
 make demo-reset             # restore the deterministic demo baseline
 ```

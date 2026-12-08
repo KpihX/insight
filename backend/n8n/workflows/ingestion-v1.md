@@ -4,7 +4,7 @@ Workflow ID: `yBh4AiGZZCMmHTIg`
 
 ## Purpose
 
-Normalize incoming school communication, enrich it with directory context, classify it with a model, persist it to MongoDB, and index it in Qdrant.
+Normalize incoming school communication, enrich it with directory context, classify it with a model, and persist it to MongoDB.
 
 For meeting-like communication, the model also extracts an explicit `assist.calendar_patch` payload so the frontend can render timetable events without guessing from raw text.
 
@@ -20,9 +20,6 @@ pre-classify
   -> Message a model
   -> Parse Classified Event
   -> MongoDB Save
-  -> Qdrant Vector Store
-       ^ embeddings node
-       ^ Default Data Loader
 ```
 
 ## Code nodes

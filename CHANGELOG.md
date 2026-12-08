@@ -1,5 +1,12 @@
 # CHANGELOG ✨
 
+## [1.6.0] - 2026-12-08 🏗️
+- [x] Removed Qdrant from Compose, Makefile/docs, environment templates and local runbooks: MongoDB is now the only persistence layer.
+- [x] Added `sapient-api`/`api` network aliases for the API on both `proxy` and `sapient`, and pointed the WhatsApp bridge at the n8n `wa-event` webhook in both Compose profiles.
+- [x] Added `/internal/directories`, `/internal/classify` and `/internal/persist` FastAPI endpoints with pytest coverage for the n8n pipeline.
+- [x] Replaced the thin n8n proxies with three idempotent v2.0 workflows (full ingestion, read API, action/reset API) using direct API URLs and no environment expressions.
+- [x] Updated GitLab CI to deactivate legacy `insight` workflows, import/activate the `sapient-ai` workflows and restart n8n. [OPENCODE]
+
 ## [1.5.0] - 2026-12-08 🏷️
 - [x] Unified the brand across both repositories: `insight` / `SapientAI` / `Sapient.AI` -> `sapient-ai` / `Sapient-AI`.
 - [x] Renamed the backend Python package to `sapient_api`, the Compose project to `sapient-ai`, containers/services to `sapient-*`, and environment variables to `SAPIENT_*`.
@@ -8,7 +15,7 @@
 - [x] Added legacy `insight` project teardown in CI so upgrades leave zero stale containers.
 
 ## [1.4.0] - 2026-03-16 🏗️
-- [x] Added root production Compose stack with Traefik labels, MongoDB, Qdrant, n8n, FastAPI, WhatsApp bridge and nginx frontend.
+- [x] Added root production Compose stack with Traefik labels, MongoDB, n8n, FastAPI, WhatsApp bridge and nginx frontend.
 - [x] Added multi-stage Dockerfiles, Makefile, GitLab CI deploy pipeline and secrets-only root .env.example.
 - [x] Added canonical FastAPI service reproducing the published dashboard API, NVIDIA NIM classification and explicit calendar_patch contract.
 - [x] Added IMAP/SMTP mail adapter, Baileys bridge HTTP surface and importable n8n proxy workflows.
@@ -42,10 +49,10 @@
 - [x] Repository refactor for GitHub handoff: removed the outdated TypeScript-first narrative from the main docs and realigned the project around the shipped n8n-first architecture.
 - [x] Archived the original hackathon pitch assets under `archive/hackathon-pitch-assets/` to keep the runtime repository focused on the product.
 - [x] Added local workflow blueprints and local copies of the important n8n Code node scripts to make the system reproducible on another n8n instance.
-- [x] Added local mirrors for previously inline-only workflow logic: pack nodes, demo input nodes, seed event generator, and Qdrant document payload.
+- [x] Added local mirrors for previously inline-only workflow logic: pack nodes, demo input nodes, seed event generator, and document payload.
 - [x] Updated `.gitignore` to exclude local traces, runtime auth state, local env files, and runtime volumes.
 - [x] Realigned local deployment guidance around `docker-compose.yml`, `.env.n8n.example`, and the final online/offline n8n setup.
-- [x] Extended the self-hosted local stack to include Qdrant so the semantic branch can be recreated without extra infrastructure work.
+- [x] Extended the self-hosted local stack so the full pipeline can be recreated without extra infrastructure work.
 - [x] Documented the final API contract: `GET /dashboard/brief`, `GET /dashboard/feed`, `GET /dashboard/event?id=...`, `POST /dashboard/action`.
 - [x] Documented the WhatsApp bridge pairing-code flow and runtime session behavior.
 

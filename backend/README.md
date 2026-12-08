@@ -44,26 +44,32 @@ backend/
 
 ## Runtime split 🌐
 
-### Published workflows
+### Published v2.0 workflows
 
-- `sapient-ai — Read API v1.0`
-- `sapient-ai — Action API v1.0`
+Importable from [`n8n/workflows/import/`](n8n/workflows/import/):
 
-### Manual workflows
+- `sapient-ai — Full Ingestion Pipeline v2.0`
+  (`POST /webhook/wa-event`, `POST /webhook/email-event`)
+- `sapient-ai — Read API v2.0`
+  (`GET /webhook/dashboard/brief`, `/feed`, `/event`)
+- `sapient-ai — Action & Reset API v2.0`
+  (`POST /webhook/dashboard/action`, `/demo/reset`)
+
+They are real multi-node pipelines: normalization and enrichment run in Code
+nodes, the NVIDIA NIM classifier and MongoDB persistence are reached through the
+canonical FastAPI `/internal/*` endpoints, and the `assist.calendar_patch`
+branch is handled by an IF node before both outputs converge on persistence.
+Workflows carry fixed IDs (`sapientAiPipeline01`, `sapientAiReadApi002`,
+`sapientAiActionApi3`) and direct `http://sapient-api:8000` URLs — no
+environment-variable expressions, which n8n 2.x blocks by default.
+
+### Manual blueprint workflows
 
 - `sapient-ai — Ingestion v1.0`
 - `sapient-ai — Demo Seed v1.0`
 - `sapient-ai — Demo Reset v1.0`
 
-That split is intentional for hackathon safety:
-
-```text
-published
--> safe read/write API routes for the frontend
-
-manual
--> live ingestion and demo preparation, triggered on demand
-```
+Those remain documented blueprints for provenance and one-off reconstruction.
 
 ## Backend responsibilities 🏛️
 
@@ -71,8 +77,7 @@ The backend owns:
 
 - IMAP / WhatsApp / webhook ingestion,
 - LLM-backed event classification,
-- MongoDB event storage,
-- Qdrant semantic storage,
+- MongoDB event storage (the only persistence layer),
 - read APIs for dashboard views,
 - action APIs for `handled` and `archive`,
 - demo reset and seed workflows,
@@ -98,6 +103,14 @@ POST /dashboard/action
 The detailed contract, including `assist.calendar_patch`, is documented in:
 
 - [n8n/api.md](n8n/api.md)
+
+Internal endpoints consumed by the n8n pipelines:
+
+```text
+GET  /internal/directories  -> {staff: [...], families: [...]} from MongoDB
+POST /internal/classify     -> classification (assist.calendar_patch included)
+POST /internal/persist      -> {status: 'stored', original_id, should_render}
+```
 
 ## WhatsApp bridge
 
@@ -134,11 +147,7 @@ cd backend
 docker compose up -d
 ```
 
-This starts:
-
-- MongoDB
-- Qdrant
-- n8n
+This starts MongoDB and n8n (MongoDB is the only store).
 
 ### 2. n8n environment
 
@@ -153,14 +162,14 @@ Then adjust the values for your machine and credentials.
 At minimum, review:
 
 - MongoDB connection details
-- Qdrant connection details
 - n8n host/base URL
 - model credentials used by the classification step
 - webhook endpoints used by the WhatsApp bridge
 
 ### 3. Workflow reconstruction
 
-The repository does not ship raw n8n export JSON files yet. Instead, it ships:
+The repository ships three idempotent, importable workflow JSON files in
+[`n8n/workflows/import/`](n8n/workflows/import/) and, for provenance, also ships:
 
 - workflow blueprints,
 - local copies of key Code node scripts,
@@ -244,7 +253,7 @@ backend/
 ├── pyproject.toml / uv.lock pinned Python dependencies
 ├── src/sapient_api/        FastAPI app, storage adapter, inference, demo helpers
 │   └── api/
-│       ├── main.py         routes: dashboard, webhooks, demo, health
+│       ├── main.py         routes: dashboard, webhooks, demo, health, /internal/*
 │       ├── ingest.py       normalize -> pre-classify -> finalize
 │       ├── classifier.py   NVIDIA NIM via OpenAI-compatible API + heuristic fallback
 │       ├── read.py         brief/feed/detail projections (n8n-equivalent)
@@ -255,7 +264,7 @@ backend/
 │       └── whats.py        outbound WhatsApp via the bridge HTTP surface
 ├── wa/bridge.mjs           Baileys bridge: /health, /status, /send, /pair
 ├── data/seed/              baseline events for demo reset
-└── n8n/workflows/import/   exportable workflows auto-imported by n8n
+└── n8n/workflows/import/   3 idempotent v2.0 workflows auto-imported by n8n
 ```
 
 ### Inference

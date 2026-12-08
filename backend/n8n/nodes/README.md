@@ -28,5 +28,5 @@ nodes/
 
 - `action-api/`, `ingestion/`, and `read-api/` contain the shipped logic.
 - `demo-seed/` contains the inline baseline event payloads that are seeded into MongoDB.
-- `vector/` documents the `Default Data Loader` payload used before Qdrant insertion.
+- `vector/` keeps a historical document-shaping snippet for provenance only; the running stack has no vector store.
 - `legacy/` preserves superseded logic for provenance only.

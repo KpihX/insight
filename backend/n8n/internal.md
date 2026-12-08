@@ -36,9 +36,10 @@ Inline workflow logic is now mirrored under [`nodes/`](nodes/):
 - [`nodes/demo-seed/school-events-seed.js`](nodes/demo-seed/school-events-seed.js)
 - [`nodes/vector/default-data-loader-document.js`](nodes/vector/default-data-loader-document.js)
 
-### Default Data Loader document payload
+### Historical document payload
 
-The Qdrant branch loads one text document shaped like:
+The shipped v2.0 workflows have no vector branch; this document-shaping snippet
+is kept under `nodes/vector/` for provenance only. It shaped one text document like:
 
 ```text
 School event

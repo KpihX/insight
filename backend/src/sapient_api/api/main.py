@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import uuid
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -18,7 +19,7 @@ from fastapi.responses import JSONResponse
 
 from .. import config
 from ..version import get_version
-from . import actions, db, demo, ingest, mailer, read, whats
+from . import actions, classifier, db, demo, ingest, mailer, read, whats
 from .errors import sanitize_error
 from .schemas import (
     ActionRequest,
@@ -97,6 +98,57 @@ async def health() -> dict[str, Any]:
 @app.get("/version")
 async def version() -> dict[str, str]:
     return {"version": get_version()}
+
+
+# --- Internal contract used by the v2.0 n8n pipelines -------------------------
+# These endpoints give the real n8n nodes bounded access to MongoDB, inference
+# and persistence without exposing secrets or requiring environment expressions.
+
+
+@app.get("/internal/directories")
+async def internal_directories() -> dict[str, Any]:
+    """Directory context for the n8n enrichment node (MongoDB only)."""
+    names = db.collection_names()
+    store = db.store()
+    return {
+        "staff": await store.all(names["staff"]),
+        "families": await store.all(names["family"]),
+    }
+
+
+@app.post("/internal/classify")
+async def internal_classify(payload: dict[str, Any]) -> dict[str, Any]:
+    """Classify one enriched event via NVIDIA NIM, or the deterministic fallback."""
+    event = payload
+    if set(payload) == {"event"} and isinstance(payload.get("event"), dict):
+        event = payload["event"]
+    result = await classifier.classify(event)
+    assist = result.get("assist")
+    if not isinstance(assist, dict):
+        assist = {}
+    patch = assist.get("calendar_patch")
+    if not isinstance(patch, dict):
+        patch = {}
+    patch.setdefault("should_render", False)
+    assist["calendar_patch"] = patch
+    result["assist"] = assist
+    return result
+
+
+@app.post("/internal/persist")
+async def internal_persist(payload: dict[str, Any]) -> dict[str, Any]:
+    """Upsert one finalized, classified event into MongoDB school_events."""
+    record = dict(payload)
+    original_id = str(record.get("original_id") or "").strip()
+    if not original_id:
+        original_id = f"n8n-{uuid.uuid4().hex[:12]}"
+        record["original_id"] = original_id
+    record.setdefault("status", "new")
+    assist = record.get("assist")
+    patch = assist.get("calendar_patch") if isinstance(assist, dict) else None
+    should_render = bool(isinstance(patch, dict) and patch.get("should_render") is True)
+    await db.store().upsert(db.collection_names()["events"], "original_id", record)
+    return {"status": "stored", "original_id": original_id, "should_render": should_render}
 
 
 @app.get("/dashboard/brief")

@@ -23,15 +23,6 @@ services:
     networks:
       - sapient
 
-  qdrant:
-    image: qdrant/qdrant:latest
-    container_name: sapient-qdrant
-    restart: unless-stopped
-    volumes:
-      - qdrant_data:/qdrant/storage
-    networks:
-      - sapient
-
   api:
     build:
       context: ./backend
@@ -55,8 +46,6 @@ services:
     depends_on:
       mongo:
         condition: service_healthy
-      qdrant:
-        condition: service_started
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
       interval: 10s
@@ -79,8 +68,14 @@ services:
       - "traefik.http.middlewares.sapient-headers.headers.browserxssfilter=true"
       - "traefik.http.middlewares.sapient-headers.headers.contenttypenosniff=true"
     networks:
-      - proxy
-      - sapient
+      proxy:
+        aliases:
+          - sapient-api
+          - api
+      sapient:
+        aliases:
+          - sapient-api
+          - api
 
   wa-bridge:
     build:
@@ -93,7 +88,7 @@ services:
         required: false
     environment:
       SAPIENT_API_URL: http://api:8000
-      SAPIENT_WA_WEBHOOK: http://api:8000/webhooks/whatsapp
+      SAPIENT_WA_WEBHOOK: ${SAPIENT_WA_WEBHOOK:-http://n8n:5678/webhook/wa-event}
       WA_AUTH_PATH: /app/wa-state
       WA_BRIDGE_PORT: "3001"
       WA_PHONE: ${WA_PHONE:-}
@@ -110,6 +105,7 @@ services:
       start_period: 20s
     networks:
       - sapient
+      - proxy
 
   frontend:
     build:
@@ -140,7 +136,6 @@ services:
 
 volumes:
   mongo_data:
-  qdrant_data:
   wa_session:
 
 networks:

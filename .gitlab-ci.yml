@@ -66,11 +66,29 @@ deploy_homelab:
             sleep 5
           fi
         fi
-        echo "Syncing sapient-ai workflows into shared n8n container ($N8N_CONTAINER_NAME)..."
+        # Resolve IDs from the `n8n list:workflow` table regardless of its column layout.
+        n8n_ids() {
+          docker exec "$N8N_CONTAINER_NAME" n8n list:workflow 2>/dev/null | awk -F'|' -v pattern="$1" '
+            tolower($0) ~ pattern {
+              for (i = 1; i <= NF; i++) {
+                id = $i
+                gsub(/^[[:space:]]+|[[:space:]]+$/, "", id)
+                if (id ~ /^[A-Za-z0-9_-]+$/) { print id; break }
+              }
+            }'
+        }
+        echo "Deactivating legacy insight workflows in $N8N_CONTAINER_NAME..."
+        for wf_id in $(n8n_ids 'insight'); do
+          echo "Deactivating legacy n8n workflow $wf_id..."
+          docker exec "$N8N_CONTAINER_NAME" n8n update:workflow --id="$wf_id" --active=false || true
+        done
+        echo "Importing the 3 sapient-ai v2.0 workflows into $N8N_CONTAINER_NAME..."
         docker exec "$N8N_CONTAINER_NAME" sh -c 'rm -rf /tmp/sapient-ai-workflows && mkdir -p /tmp/sapient-ai-workflows'
-        docker cp backend/n8n/workflows/import/. "$N8N_CONTAINER_NAME:/tmp/sapient-ai-workflows/"
+        for wf_file in backend/n8n/workflows/import/sapient-ai-*.json; do
+          docker cp "$wf_file" "$N8N_CONTAINER_NAME:/tmp/sapient-ai-workflows/"
+        done
         docker exec "$N8N_CONTAINER_NAME" n8n import:workflow --input=/tmp/sapient-ai-workflows --separate || true
-        for wf_id in $(docker exec "$N8N_CONTAINER_NAME" n8n list:workflow | awk -F'|' '/sapient-ai/{print $1}'); do
+        for wf_id in $(n8n_ids 'sapient-ai'); do
           echo "Activating n8n workflow $wf_id..."
           docker exec "$N8N_CONTAINER_NAME" n8n update:workflow --id="$wf_id" --active=true || true
         done

@@ -24,10 +24,7 @@
         Parse Classified Event
             /              \
            v                v
-   MongoDB school_events   Qdrant Vector Store
-                                ^
-                                |-- embeddings node
-                                |-- Default Data Loader
+   MongoDB school_events
 ```
 
 ## Published API branch
@@ -59,7 +56,6 @@ Demo Seed
 ## Design principles
 
 - n8n is the orchestration runtime, not a thin wrapper over another app server.
-- MongoDB is the operational store.
-- Qdrant is an optional future-facing semantic store.
+- MongoDB is the only operational store; there is no vector database.
 - Demo helpers stay manual to avoid accidental writes during the hackathon.
 - The public surface is intentionally small and explicit.
