@@ -1,8 +1,8 @@
-import { CalendarPatch } from '../types/api';
+import { CalendarPatch, GoogleCalendarEvent } from '../types/api';
 import { AppliedCalendarPatch } from '../contexts/SchedulePatchContext';
 
 export type ScheduleEventType = 'class' | 'meeting' | 'new';
-export type ScheduleEventVariant = 'base' | 'overlay';
+export type ScheduleEventVariant = 'base' | 'overlay' | 'google';
 
 export interface ScheduleEvent {
   id: string;
@@ -133,6 +133,37 @@ export const buildCalendarOverlayEvent = (
     notes: sourceEventTitle || 'Injected from backend event',
     variant: 'overlay',
   };
+};
+
+/** Real Google Calendar events become blue-tinted blocks on the same timetable. */
+export const googleEventsToSchedule = (
+  events: GoogleCalendarEvent[],
+  weekStartDate: Date
+): ScheduleEvent[] => {
+  const weekStart = new Date(weekStartDate);
+  weekStart.setHours(0, 0, 0, 0);
+  return events.flatMap((event) => {
+    if (event.all_day || !event.start) return [];
+    const start = new Date(event.start);
+    const end = event.end ? new Date(event.end) : new Date(start.getTime() + 3600000);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return [];
+    const eventDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+    const day = Math.round((eventDay.getTime() - weekStart.getTime()) / 86400000);
+    if (day < 0 || day > 4) return [];
+    const hour = start.getHours() + start.getMinutes() / 60;
+    const endHour = end.getHours() + end.getMinutes() / 60;
+    return [{
+      id: `google-${event.id}`,
+      title: event.title,
+      type: 'meeting' as ScheduleEventType,
+      day,
+      start: hour,
+      end: Math.max(hour + 0.5, endHour),
+      location: event.location || 'Google Calendar',
+      notes: event.description,
+      variant: 'google' as ScheduleEventVariant,
+    }];
+  });
 };
 
 export const buildWeeklySchedule = (calendarPatches: Array<Pick<CalendarPatch, 'date' | 'start_time' | 'end_time' | 'title' | 'patch_type' | 'location'>>, weekStartDate: Date, sourceSender?: string, sourceEventTitle?: string) => {

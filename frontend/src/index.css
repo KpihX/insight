@@ -88,3 +88,105 @@ body {
 .animate-live-toast-in {
   animation: live-toast-in 8.4s ease forwards;
 }
+
+/* --- Sign-in screen (same warm, lightweight aesthetic) --------------------- */
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(225, 245, 238, 0.75), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(238, 237, 254, 0.6), transparent 45%),
+    var(--color-bg);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 36px 32px 30px;
+  background: var(--color-surface);
+  border: 0.5px solid var(--color-border-light);
+  border-radius: 24px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.07);
+}
+
+.login-field {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.login-field-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-text-3);
+}
+
+.login-field-input {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  background: var(--color-bg);
+  border: 0.5px solid var(--color-border-strong);
+  border-radius: 12px;
+  height: 42px;
+}
+
+.login-field-input:focus-within {
+  border-color: var(--color-brand-teal);
+}
+
+.login-field-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 13px;
+  color: var(--color-text-main);
+}
+
+.login-error {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--color-brand-red-bg);
+  color: var(--color-brand-red-text);
+  font-size: 12px;
+}
+
+.login-submit {
+  width: 100%;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--color-brand-teal);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.login-submit:hover:not(:disabled) {
+  background: #209e8a;
+}
+
+.login-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

@@ -20,7 +20,11 @@ from ..config import base_url, param
 class Store(Protocol):
     async def all(self, collection: str) -> list[dict[str, Any]]: ...
 
+    async def get(self, collection: str, key: str, value: Any) -> dict[str, Any] | None: ...
+
     async def upsert(self, collection: str, key: str, doc: dict[str, Any]) -> None: ...
+
+    async def delete(self, collection: str, key: str, value: Any) -> bool: ...
 
     async def replace_all(self, collection: str, docs: list[dict[str, Any]]) -> None: ...
 
@@ -37,8 +41,15 @@ class MemoryStore:
     async def all(self, collection: str) -> list[dict[str, Any]]:
         return [deepcopy(doc) for doc in self._bucket(collection).values()]
 
+    async def get(self, collection: str, key: str, value: Any) -> dict[str, Any] | None:
+        doc = self._bucket(collection).get(str(value))
+        return deepcopy(doc) if doc is not None else None
+
     async def upsert(self, collection: str, key: str, doc: dict[str, Any]) -> None:
         self._bucket(collection)[str(doc[key])] = deepcopy(doc)
+
+    async def delete(self, collection: str, key: str, value: Any) -> bool:
+        return self._bucket(collection).pop(str(value), None) is not None
 
     async def replace_all(self, collection: str, docs: list[dict[str, Any]]) -> None:
         self._data[collection] = {str(doc[key]): deepcopy(doc) for doc in docs}
@@ -61,10 +72,21 @@ class MongoStore:
         )
         return docs
 
+    async def get(self, collection: str, key: str, value: Any) -> dict[str, Any] | None:
+        return await asyncio.to_thread(
+            lambda: self._collection(collection).find_one({key: value}, {"_id": 0})
+        )
+
     async def upsert(self, collection: str, key: str, doc: dict[str, Any]) -> None:
         await asyncio.to_thread(
             lambda: self._collection(collection).replace_one({key: doc[key]}, doc, upsert=True)
         )
+
+    async def delete(self, collection: str, key: str, value: Any) -> bool:
+        result = await asyncio.to_thread(
+            lambda: self._collection(collection).delete_one({key: value})
+        )
+        return result.deleted_count > 0
 
     async def replace_all(self, collection: str, docs: list[dict[str, Any]]) -> None:
         def _replace() -> None:
@@ -94,6 +116,8 @@ def collection_names() -> dict[str, str]:
         "events": str(param("database", "events_collection", "school_events")),
         "staff": str(param("database", "staff_collection", "staff_directory")),
         "family": str(param("database", "family_collection", "family_directory")),
+        "users": str(param("database", "users_collection", "users")),
+        "gmail_seen": str(param("database", "gmail_seen_collection", "gmail_seen")),
     }
 
 

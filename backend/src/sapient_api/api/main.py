@@ -10,16 +10,17 @@ from __future__ import annotations
 import asyncio
 import os
 import uuid
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from typing import Any
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .. import config
 from ..version import get_version
-from . import actions, classifier, db, demo, ingest, mailer, read, whats
+from . import actions, classifier, db, demo, google, identity, ingest, mailer, read, users, whats
+from .auth import current_login, require_admin
 from .errors import sanitize_error
 from .schemas import (
     ActionRequest,
@@ -31,12 +32,15 @@ from .schemas import (
 )
 
 _mail_stop: asyncio.Event | None = None
+_gmail_stop: asyncio.Event | None = None
+_gmail_task: asyncio.Task[None] | None = None
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    global _mail_stop
+    global _mail_stop, _gmail_stop, _gmail_task
     await db.connect()
+    await users.bootstrap_admin()
     if str(os.environ.get("SAPIENT_AUTO_SEED", config.param("runtime", "auto_seed", True))).lower() in {
         "1", "true", "yes"
     }:
@@ -44,9 +48,17 @@ async def lifespan(_app: FastAPI):
     if mailer.configured()["imap"]:
         _mail_stop = asyncio.Event()
         asyncio.create_task(mailer.poll_forever(_mail_stop))
+    _gmail_stop = asyncio.Event()
+    _gmail_task = asyncio.create_task(google.poll_forever(_gmail_stop))
     yield
     if _mail_stop is not None:
         _mail_stop.set()
+    if _gmail_stop is not None:
+        _gmail_stop.set()
+    if _gmail_task is not None:
+        _gmail_task.cancel()
+        with suppress(asyncio.CancelledError):
+            await _gmail_task
     await db.close()
 
 
@@ -58,6 +70,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(identity.router)
 
 
 @app.exception_handler(Exception)
@@ -75,8 +88,10 @@ def run() -> None:
     )
 
 
-async def _all_events() -> list[dict[str, Any]]:
-    return await db.store().all(db.collection_names()["events"])
+async def _all_events(owner_login: str) -> list[dict[str, Any]]:
+    """Legacy events without owner_login belong to the bootstrap admin tenant."""
+    events = await db.store().all(db.collection_names()["events"])
+    return [e for e in events if str(e.get("owner_login") or "admin") == owner_login]
 
 
 async def _all_staff() -> list[dict[str, Any]]:
@@ -139,6 +154,7 @@ async def internal_classify(payload: dict[str, Any]) -> dict[str, Any]:
 async def internal_persist(payload: dict[str, Any]) -> dict[str, Any]:
     """Upsert one finalized, classified event into MongoDB school_events."""
     record = dict(payload)
+    record.setdefault("owner_login", "admin")
     original_id = str(record.get("original_id") or "").strip()
     if not original_id:
         original_id = f"n8n-{uuid.uuid4().hex[:12]}"
@@ -155,8 +171,9 @@ async def internal_persist(payload: dict[str, Any]) -> dict[str, Any]:
 async def dashboard_brief(
     role: str = Query(default="teacher"),
     staff_id: str = Query(default="staff_1"),
+    login: str = Depends(current_login),
 ) -> dict[str, Any]:
-    events, staff = await _all_events(), await _all_staff()
+    events, staff = await _all_events(login), await _all_staff()
     return read.build_brief(events, staff, role, staff_id)
 
 
@@ -167,20 +184,23 @@ async def dashboard_feed(
     categories: str | None = Query(default=None),
     action_required: str | None = Query(default=None),
     limit: int = Query(default=50, ge=1, le=200),
+    login: str = Depends(current_login),
 ) -> dict[str, Any]:
     cats = [c.strip() for c in categories.split(",") if c.strip()] if categories else []
     flag: bool | None = None
     if action_required is not None and action_required.strip():
         flag = action_required.strip().lower() in {"1", "true", "yes"}
-    events = await _all_events()
+    events = await _all_events(login)
     return {
         "items": read.build_feed(events, staff_id, role, cats, flag, limit),
     }
 
 
 @app.get("/dashboard/event")
-async def dashboard_event(id: str = Query(...)) -> dict[str, Any]:
-    events = await _all_events()
+async def dashboard_event(
+    id: str = Query(...), login: str = Depends(current_login)
+) -> dict[str, Any]:
+    events = await _all_events(login)
     match = next((e for e in read.dedupe(events) if str(e.get("original_id")) == id), None)
     if match is None:
         return {"success": False, "error": "Event not found", "event_id": id}
@@ -188,10 +208,12 @@ async def dashboard_event(id: str = Query(...)) -> dict[str, Any]:
 
 
 @app.post("/dashboard/action", response_model=ActionResponse)
-async def dashboard_action(payload: ActionRequest) -> ActionResponse:
+async def dashboard_action(
+    payload: ActionRequest, login: str = Depends(current_login)
+) -> ActionResponse:
     try:
         updated = await actions.apply_action(
-            payload.event_id, payload.action, payload.actor_id, payload.note
+            payload.event_id, payload.action, payload.actor_id, payload.note, login
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -235,38 +257,50 @@ async def generic_ingest(payload: IngestRequest, tasks: BackgroundTasks) -> dict
 
 
 @app.post("/mail/send", response_model=SendResponse)
-async def mail_send(payload: SendRequest) -> SendResponse:
+async def mail_send(payload: SendRequest, _login: str = Depends(current_login)) -> SendResponse:
     result = await mailer.send_email(payload.to, payload.subject, payload.body)
     return SendResponse(**result)
 
 
 @app.post("/whatsapp/send", response_model=SendResponse)
-async def whatsapp_send(payload: SendRequest) -> SendResponse:
+async def whatsapp_send(
+    payload: SendRequest, login: str = Depends(current_login)
+) -> SendResponse:
     try:
-        result = await whats.send_message(payload.to, payload.body)
+        result = await whats.send_message(payload.to, payload.body, login)
     except Exception as exc:  # noqa: BLE001
         return SendResponse(success=False, channel="whatsapp", detail=sanitize_error(exc))
     return SendResponse(success=True, channel="whatsapp", detail=str(result.get("status", "sent")))
 
 
-async def _reset_response(with_seed: bool) -> DemoResponse:
-    counts = await demo.reset(with_seed=with_seed)
+async def _reset_response(with_seed: bool, owner_login: str) -> DemoResponse:
+    counts = await demo.reset(with_seed=with_seed, owner_login=owner_login)
     return DemoResponse(success=True, action="reset" if with_seed else "clear", **counts)
 
 
 @app.post("/demo/reset", response_model=DemoResponse)
-async def demo_reset(seed: bool = Query(default=True)) -> DemoResponse:
-    """Reset demo data to the deterministic baseline (stock-ai philosophy)."""
-    return await _reset_response(seed)
+async def demo_reset(
+    seed: bool = Query(default=True), login: str = Depends(current_login)
+) -> DemoResponse:
+    """Reset the caller's demo data to the deterministic baseline."""
+    return await _reset_response(seed, login)
 
 
 @app.post("/api/demo/reset", response_model=DemoResponse)
+async def demo_reset_alias(
+    seed: bool = Query(default=True), login: str = Depends(current_login)
+) -> DemoResponse:
+    return await _reset_response(seed, login)
+
+
 @app.post("/api/admin/reset", response_model=DemoResponse)
-async def demo_reset_alias(seed: bool = Query(default=True)) -> DemoResponse:
-    return await _reset_response(seed)
+async def admin_reset(
+    seed: bool = Query(default=True), _admin: str = Depends(require_admin)
+) -> DemoResponse:
+    return await _reset_response(seed, "admin")
 
 
 @app.post("/demo/seed", response_model=DemoResponse)
-async def demo_seed() -> DemoResponse:
-    counts = await demo.seed()
+async def demo_seed(login: str = Depends(current_login)) -> DemoResponse:
+    counts = await demo.seed(login)
     return DemoResponse(success=True, action="seed", **counts)

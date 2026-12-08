@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useSchedulePatch } from '../contexts/SchedulePatchContext';
+import { useGoogleCalendar } from '../contexts/GoogleCalendarContext';
+import { createGoogleEvent } from '../services/api';
 
 export default function SchedulePatchDialog() {
   const { currentSuggestion, applySuggestion, dismissSuggestion } = useSchedulePatch();
+  const { connected: googleConnected, refresh: refreshGoogleCalendar } = useGoogleCalendar();
+  const [saving, setSaving] = useState(false);
   const [draft, setDraft] = useState({
     title: '',
     date: '',
@@ -21,6 +25,39 @@ export default function SchedulePatchDialog() {
       location: currentSuggestion.patch.location ?? 'Room 204',
     });
   }, [currentSuggestion]);
+
+  async function handleValidate() {
+    if (!currentSuggestion) return;
+    if (googleConnected) {
+      setSaving(true);
+      try {
+        await createGoogleEvent({
+          title: draft.title,
+          date: draft.date,
+          start_time: draft.start_time,
+          end_time: draft.end_time,
+          location: draft.location,
+          description: currentSuggestion.summary,
+        });
+        await refreshGoogleCalendar();
+      } catch (error) {
+        // The local timetable overlay still applies even if Google is offline.
+        console.warn('Google Calendar sync failed', error);
+      } finally {
+        setSaving(false);
+      }
+    }
+    applySuggestion({
+      sourceEventId: currentSuggestion.sourceEventId,
+      title: draft.title,
+      date: draft.date,
+      start_time: draft.start_time,
+      end_time: draft.end_time,
+      patch_type: currentSuggestion.patch.patch_type ?? 'meeting',
+      location: draft.location,
+      savedAt: new Date().toISOString(),
+    });
+  }
 
   if (!currentSuggestion) return null;
 
@@ -129,21 +166,11 @@ export default function SchedulePatchDialog() {
           </button>
           <div className="flex items-center gap-2">
             <button
-              onClick={() =>
-                applySuggestion({
-                  sourceEventId: currentSuggestion.sourceEventId,
-                  title: draft.title,
-                  date: draft.date,
-                  start_time: draft.start_time,
-                  end_time: draft.end_time,
-                  patch_type: currentSuggestion.patch.patch_type ?? 'meeting',
-                  location: draft.location,
-                  savedAt: new Date().toISOString(),
-                })
-              }
-              className="px-4 py-2.5 rounded-xl text-[13px] font-semibold text-white bg-[#E7A21A] hover:bg-[#d19318] transition-colors"
+              onClick={() => void handleValidate()}
+              disabled={saving}
+              className="px-4 py-2.5 rounded-xl text-[13px] font-semibold text-white bg-[#E7A21A] hover:bg-[#d19318] transition-colors disabled:opacity-60"
             >
-              Validate and add to timetable
+              {saving ? 'Adding to Google…' : 'Validate and add to timetable'}
             </button>
           </div>
         </div>

@@ -10,13 +10,27 @@ from . import db
 _ALLOWED = {"handled", "archive"}
 
 
-async def apply_action(event_id: str, action: str, actor_id: str, note: str) -> dict[str, Any] | None:
+async def apply_action(
+    event_id: str,
+    action: str,
+    actor_id: str,
+    note: str,
+    owner_login: str | None = None,
+) -> dict[str, Any] | None:
     if action not in _ALLOWED:
         raise ValueError(f"Unsupported action '{action}'")
     names = db.collection_names()
     store = db.store()
     events = await store.all(names["events"])
-    match = next((e for e in events if str(e.get("original_id")) == event_id), None)
+    match = next(
+        (
+            e
+            for e in events
+            if str(e.get("original_id")) == event_id
+            and (owner_login is None or str(e.get("owner_login") or "admin") == owner_login)
+        ),
+        None,
+    )
     if match is None:
         return None
     now = datetime.now(UTC).isoformat().replace("+00:00", "Z")

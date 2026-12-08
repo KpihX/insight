@@ -44,6 +44,50 @@ export interface DashboardFeedResponse {
   items: DashboardFeedItem[];
 }
 
+export type UserRole = 'admin' | 'teacher' | 'student';
+
+export interface UserProfile {
+  login: string;
+  role: UserRole;
+  first_name: string;
+  last_name: string;
+  birth_date: string;
+  google_email: string | null;
+  google_connected: boolean;
+  created_at: string | null;
+}
+
+export interface LoginResponse {
+  token: string;
+  user: UserProfile;
+}
+
+export interface WhatsAppStatus {
+  login: string;
+  status: 'connected' | 'qr_pending' | 'disconnected' | 'unavailable';
+  phone: string;
+  qr_ready: boolean;
+  lastError: string;
+}
+
+export interface GoogleStatus {
+  connected: boolean;
+  email: string | null;
+  configured: boolean;
+}
+
+export interface GoogleCalendarEvent {
+  id: string;
+  title: string;
+  start: string;
+  end: string;
+  all_day: boolean;
+  location: string;
+  description: string;
+  html_link: string;
+  source: 'google';
+}
+
 export interface EventDetail {
   id: string;
   category: string;

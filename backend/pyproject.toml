@@ -13,6 +13,8 @@ dependencies = [
     "openai>=1.40",
     "pymongo>=4.8",
     "python-dotenv>=1.0",
+    "pyjwt>=2.8",
+    "cryptography>=42.0",
 ]
 
 [dependency-groups]

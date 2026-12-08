@@ -8,6 +8,7 @@ reports bridge health; it never imports Baileys itself.
 from __future__ import annotations
 
 import os
+import re
 from typing import Any
 
 import httpx
@@ -19,10 +20,48 @@ def bridge_url() -> str:
     return os.environ.get("SAPIENT_WA_URL", "http://localhost:3001").rstrip("/")
 
 
-async def send_message(jid: str, text: str) -> dict[str, Any]:
+def safe_login(login: str) -> str:
+    """Mirror the bridge's path-sanitisation so URLs always match state dirs."""
+    safe = re.sub(r"[^A-Za-z0-9._-]", "_", str(login or "admin"))[:64]
+    return safe or "admin"
+
+
+def session_url(login: str, action: str) -> str:
+    return f"{bridge_url()}/sessions/{safe_login(login)}/{action}"
+
+
+async def session_status(login: str) -> dict[str, Any]:
+    async with httpx.AsyncClient(timeout=6.0) as client:
+        response = await client.get(session_url(login, "status"))
+        response.raise_for_status()
+        return dict(response.json())
+
+
+async def connect(login: str) -> dict[str, Any]:
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        response = await client.post(session_url(login, "connect"), json={})
+        response.raise_for_status()
+        return dict(response.json())
+
+
+async def session_qr(login: str) -> dict[str, Any]:
+    async with httpx.AsyncClient(timeout=6.0) as client:
+        response = await client.get(session_url(login, "qr"))
+        response.raise_for_status()
+        return dict(response.json())
+
+
+async def disconnect(login: str) -> dict[str, Any]:
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        response = await client.post(session_url(login, "disconnect"), json={})
+        response.raise_for_status()
+        return dict(response.json())
+
+
+async def send_message(jid: str, text: str, owner_login: str = "admin") -> dict[str, Any]:
     async with httpx.AsyncClient(timeout=30.0) as client:
         response = await client.post(
-            f"{bridge_url()}/send", json={"jid": jid, "text": text}
+            session_url(owner_login, "send"), json={"jid": jid, "text": text}
         )
         response.raise_for_status()
         return dict(response.json())

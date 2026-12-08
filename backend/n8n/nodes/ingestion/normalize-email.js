@@ -118,5 +118,6 @@ return [{
     content,
     timestamp: item.date ?? now,
     original_id: item.messageId ?? `imap-${Date.now()}`,
+    owner_login: String(item.owner_login ?? 'admin'),
   },
 }];

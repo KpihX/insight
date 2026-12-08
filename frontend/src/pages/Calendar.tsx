@@ -10,14 +10,17 @@ import {
   HOURS,
   ScheduleEvent,
   ScheduleEventType,
+  googleEventsToSchedule,
   toWeekStart,
 } from '../data/schedule';
 import { useSchedulePatch } from '../contexts/SchedulePatchContext';
+import { useGoogleCalendar } from '../contexts/GoogleCalendarContext';
 
 export default function Calendar() {
   const location = useLocation();
   const navigate = useNavigate();
   const { appliedPatches } = useSchedulePatch();
+  const { events: googleEvents, connected: googleConnected } = useGoogleCalendar();
   const sortedAppliedPatches = useMemo(
     () => appliedPatches.slice().sort((left, right) => right.savedAt.localeCompare(left.savedAt)),
     [appliedPatches]
@@ -47,7 +50,10 @@ export default function Calendar() {
   });
 
   useEffect(() => {
-    const nextEvents = buildWeeklySchedule(sortedAppliedPatches, weekStartDate);
+    const nextEvents = [
+      ...buildWeeklySchedule(sortedAppliedPatches, weekStartDate),
+      ...googleEventsToSchedule(googleEvents, weekStartDate),
+    ];
     setEvents(nextEvents);
 
     if (location.state?.prefillEvent) {
@@ -86,7 +92,7 @@ export default function Calendar() {
       setIsModalOpen(true);
       navigate(location.pathname, { replace: true });
     }
-  }, [location, navigate, sortedAppliedPatches, weekStartDate]);
+  }, [location, navigate, sortedAppliedPatches, weekStartDate, googleEvents]);
 
   const filteredEvents = events.filter((event) => filter === 'all' || event.type === filter);
 
@@ -103,6 +109,9 @@ export default function Calendar() {
   };
 
   const getEventColorClass = (event: ScheduleEvent) => {
+    if (event.variant === 'google') {
+      return 'bg-brand-blue-bg border-brand-blue text-brand-blue-text shadow-[0_8px_20px_rgba(24,95,165,0.14)]';
+    }
     if (event.variant === 'overlay') {
       return 'bg-[rgba(244,181,63,0.30)] border-[#E7A21A] text-[#8A5A00] shadow-[0_10px_24px_rgba(231,162,26,0.18)] backdrop-blur-[1px] z-20';
     }
@@ -184,7 +193,9 @@ export default function Calendar() {
         </div>
 
         <div className="text-[12px] text-text-3">
-          Validated Sapient-AI overlays appear directly on the timetable.
+          {googleConnected
+            ? 'Sapient-AI overlays and your real Google Calendar events share this timetable.'
+            : 'Validated Sapient-AI overlays appear directly on the timetable.'}
         </div>
       </div>
 
@@ -247,6 +258,9 @@ export default function Calendar() {
                       )}
                       {event.variant === 'overlay' && (
                         <div className="text-[10px] font-bold uppercase opacity-90 mt-auto">Sapient-AI overlay</div>
+                      )}
+                      {event.variant === 'google' && (
+                        <div className="text-[10px] font-bold uppercase opacity-90 mt-auto">Google Calendar</div>
                       )}
                       {event.type === 'new' && event.variant !== 'overlay' && (
                         <div className="text-[10px] font-bold uppercase opacity-80 mt-auto">New</div>

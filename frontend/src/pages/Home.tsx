@@ -10,13 +10,21 @@ import {
   USE_REAL_API,
 } from '../config/runtime';
 import { computeWellbeingMetrics } from '../utils/wellbeing';
-import { buildHomeScheduleDays, formatScheduleTimeRange, getNextNotableScheduleOccurrence } from '../data/schedule';
+import {
+  buildHomeScheduleDays,
+  formatScheduleTimeRange,
+  getNextNotableScheduleOccurrence,
+  googleEventsToSchedule,
+  toWeekStart,
+} from '../data/schedule';
 import { useSchedulePatch } from '../contexts/SchedulePatchContext';
+import { useGoogleCalendar } from '../contexts/GoogleCalendarContext';
 
 export default function Home() {
   const navigate = useNavigate();
   const { tasks: actionItems, toggleTaskDone, doneTasks } = useTasks();
   const { appliedPatches } = useSchedulePatch();
+  const { events: googleEvents } = useGoogleCalendar();
   const [brief, setBrief] = useState<DashboardBrief | null>(null);
   const [recentItems, setRecentItems] = useState<DashboardFeedItem[]>([]);
   const [sortMode, setSortMode] = useState<'urgency' | 'newest' | 'theme'>('urgency');
@@ -32,10 +40,21 @@ export default function Home() {
     ? suggestedActions
     : (suggestedActions.length > 0 ? suggestedActions : recentItems.slice(0, 2));
   const refreshSeconds = Math.round(REFRESH_INTERVAL_MS / 1000);
-  const homeScheduleDays = useMemo(
-    () => buildHomeScheduleDays(new Date(), appliedPatches),
-    [appliedPatches]
-  );
+  const homeScheduleDays = useMemo(() => {
+    const today = new Date();
+    const days = buildHomeScheduleDays(today, appliedPatches);
+    const weekStart = toWeekStart(today.toISOString().slice(0, 10));
+    const realEvents = googleEventsToSchedule(googleEvents, weekStart);
+    return days.map((day) => {
+      const dateKey = day.date.toISOString().slice(0, 10);
+      const matches = realEvents.filter((event) => {
+        const eventDate = new Date(weekStart);
+        eventDate.setDate(weekStart.getDate() + event.day);
+        return eventDate.toISOString().slice(0, 10) === dateKey;
+      });
+      return { ...day, events: [...day.events, ...matches].sort((a, b) => a.start - b.start) };
+    });
+  }, [appliedPatches, googleEvents]);
   const nextNotableSchedule = useMemo(
     () => getNextNotableScheduleOccurrence(homeScheduleDays),
     [homeScheduleDays]
@@ -295,6 +314,9 @@ export default function Home() {
             <div className="flex items-center gap-[5px] text-[11px] text-text-3">
               <div className="w-2 h-2 rounded-[2px] shrink-0 bg-[#E7A21A]" /> Sapient-AI overlay
             </div>
+            <div className="flex items-center gap-[5px] text-[11px] text-text-3">
+              <div className="w-2 h-2 rounded-[2px] shrink-0 bg-brand-blue" /> Google Calendar
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -306,8 +328,10 @@ export default function Home() {
                 <div className="flex flex-col gap-2">
                   {day.events.length > 0 ? (
                     day.events.map((event) => {
-                      const cardClass = event.variant === 'overlay'
-                        ? 'bg-[rgba(244,181,63,0.24)] border-[#E7A21A] text-[#8A5A00]'
+                      const cardClass = event.variant === 'google'
+                        ? 'bg-brand-blue-bg border-brand-blue text-brand-blue-text'
+                        : event.variant === 'overlay'
+                          ? 'bg-[rgba(244,181,63,0.24)] border-[#E7A21A] text-[#8A5A00]'
                         : event.type === 'class'
                           ? 'bg-brand-teal-bg border-brand-teal text-brand-teal-text'
                           : event.type === 'meeting'

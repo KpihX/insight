@@ -43,6 +43,26 @@ sapient-ai/
 - [frontend/README.md](frontend/README.md) — UI structure, local development, current API wiring, and demo behavior
 - [backend/README.md](backend/README.md) — n8n runtime, published API, WhatsApp bridge, demo workflows, and local redeploy instructions
 - [CHANGELOG.md](CHANGELOG.md) — project evolution log
+
+## Multi-user setup 🔐
+
+The API and UI are tenant-aware. Every user has an immutable `login`, a
+`admin` / `teacher` / `student` role, private WhatsApp session state and
+optional Google Workspace tokens. All dashboard, demo and member endpoints
+require `Authorization: Bearer <token>` issued by `POST /api/auth/login`.
+
+Deployment secrets belong in the environment (never in the repository):
+
+| Variable | Purpose |
+| --- | --- |
+| `JWT_SECRET` | Signs access tokens and derives the Fernet key for Google tokens |
+| `SAPIENT_ADMIN_PASSWORD` | Bootstraps the default `admin` account (local dev default: `admin`) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Per-user Google OAuth2 app |
+| `SAPIENT_FRONTEND_URL` | Post-login redirect base URL |
+| `SAPIENT_N8N_EMAIL_WEBHOOK` | n8n target for polled Gmail events (fallback: local ingest) |
+
+New users start with their own empty event feed; they can load demo data from
+Settings. Administrators manage accounts from Settings → Members. [OPENCODE]
 - [TODO.md](TODO.md) — current roadmap
 
 ## Project posture 🏛️

@@ -28,6 +28,13 @@ deploy_homelab:
     - echo "SAPIENT_API_HOST=$SAPIENT_API_HOST" >> .env
     - echo "SAPIENT_API_HOST_FALLBACK=${SAPIENT_API_HOST_FALLBACK:-sapient-api.homelab}" >> .env
     - echo "SAPIENT_FRONTEND_HOST=$SAPIENT_FRONTEND_HOST" >> .env
+    - echo "JWT_SECRET=$JWT_SECRET" >> .env
+    - echo "SAPIENT_ADMIN_PASSWORD=$SAPIENT_ADMIN_PASSWORD" >> .env
+    - echo "GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID" >> .env
+    - echo "GOOGLE_CLIENT_SECRET=$GOOGLE_CLIENT_SECRET" >> .env
+    - echo "GOOGLE_REDIRECT_URI=$GOOGLE_REDIRECT_URI" >> .env
+    - echo "SAPIENT_FRONTEND_URL=$SAPIENT_FRONTEND_URL" >> .env
+    - echo "SAPIENT_N8N_EMAIL_WEBHOOK=${SAPIENT_N8N_EMAIL_WEBHOOK:-http://n8n:5678/webhook/email-event}" >> .env
     - echo "TRAEFIK_CERT_RESOLVER=${TRAEFIK_CERT_RESOLVER:-myresolver}" >> .env
     - echo "VITE_API_BASE_URL=$VITE_API_BASE_URL" >> .env
     - docker builder prune -af --filter "until=1h" || true

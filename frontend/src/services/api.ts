@@ -1,5 +1,15 @@
-import { DashboardBrief, DashboardFeedResponse, EventDetail } from '../types/api';
-import { API_BASE_URL, USE_REAL_API } from '../config/runtime';
+import {
+  DashboardBrief,
+  DashboardFeedResponse,
+  EventDetail,
+  GoogleCalendarEvent,
+  GoogleStatus,
+  LoginResponse,
+  UserProfile,
+  WhatsAppStatus,
+} from '../types/api';
+import { USE_REAL_API } from '../config/runtime';
+import { apiFetch, apiJson } from './auth';
 
 export { USE_REAL_API };
 
@@ -266,7 +276,7 @@ const MOCK_DETAILS: Record<string, EventDetail> = {
 export async function getDashboardBrief(role: string, staffId: string): Promise<DashboardBrief> {
   if (!USE_REAL_API) return MOCK_BRIEF;
   
-  const res = await fetch(`${API_BASE_URL}/dashboard/brief?role=${role}&staff_id=${staffId}`);
+  const res = await apiFetch(`/dashboard/brief?role=${role}&staff_id=${staffId}`);
   if (!res.ok) throw new Error('Failed to fetch brief');
   return res.json();
 }
@@ -290,11 +300,11 @@ export async function getDashboardFeed(
     return { items: items.slice(0, limit) };
   }
 
-  let url = `${API_BASE_URL}/dashboard/feed?role=${role}&staff_id=${staffId}&limit=${limit}`;
-  if (categories) url += `&categories=${categories}`;
+  let url = `/dashboard/feed?role=${role}&staff_id=${staffId}&limit=${limit}`;
+  if (categories) url += `&categories=${encodeURIComponent(categories)}`;
   if (action_required !== undefined) url += `&action_required=${action_required}`;
-  
-  const res = await fetch(url);
+
+  const res = await apiFetch(url);
   if (!res.ok) throw new Error('Failed to fetch feed');
   return res.json();
 }
@@ -305,7 +315,7 @@ export async function getEventDetail(id: string): Promise<EventDetail> {
     throw new Error('Event not found in mock data');
   }
 
-  const res = await fetch(`${API_BASE_URL}/dashboard/event?id=${encodeURIComponent(id)}`);
+  const res = await apiFetch(`/dashboard/event?id=${encodeURIComponent(id)}`);
   if (!res.ok) throw new Error('Failed to fetch event detail');
   return res.json();
 }
@@ -315,25 +325,115 @@ export async function postEventAction(id: string, action: string, actorId: strin
     return { success: true, event_id: id, action, new_status: action };
   }
 
-  const res = await fetch(`${API_BASE_URL}/dashboard/action`, {
+  const res = await apiFetch('/dashboard/action', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ event_id: id, action, actor_id: actorId, note }),
   });
   if (!res.ok) throw new Error('Failed to post action');
   return res.json();
 }
 
-// Demo reset is exposed as an API helper only. No UI control is added here so
-// the visual design and user experience remain byte-for-byte unchanged.
+// --- Identity, members and integrations ------------------------------------
+
+export async function login(loginName: string, password: string): Promise<LoginResponse> {
+  return apiJson<LoginResponse>('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ login: loginName, password }),
+  });
+}
+
+export async function getMe(): Promise<UserProfile> {
+  return apiJson<UserProfile>('/api/auth/me');
+}
+
+export async function updateProfile(payload: {
+  first_name: string;
+  last_name: string;
+  birth_date: string;
+}): Promise<UserProfile> {
+  return apiJson<UserProfile>('/api/me/profile', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function changePassword(current_password: string, new_password: string): Promise<void> {
+  await apiJson('/api/me/password', {
+    method: 'POST',
+    body: JSON.stringify({ current_password, new_password }),
+  });
+}
+
+export async function listMembers(): Promise<UserProfile[]> {
+  return apiJson<UserProfile[]>('/api/admin/users');
+}
+
+export async function createMember(payload: {
+  login: string;
+  password: string;
+  role: string;
+}): Promise<UserProfile> {
+  return apiJson<UserProfile>('/api/admin/users', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteMember(loginName: string): Promise<void> {
+  await apiJson(`/api/admin/users/${encodeURIComponent(loginName)}`, { method: 'DELETE' });
+}
+
+export async function getWhatsappStatus(): Promise<WhatsAppStatus> {
+  return apiJson<WhatsAppStatus>('/api/me/whatsapp/status');
+}
+
+export async function connectWhatsapp(): Promise<WhatsAppStatus> {
+  return apiJson<WhatsAppStatus>('/api/me/whatsapp/connect', { method: 'POST' });
+}
+
+export async function getWhatsappQr(): Promise<{ qr: string | null }> {
+  return apiJson<{ qr: string | null }>('/api/me/whatsapp/qr');
+}
+
+export async function disconnectWhatsapp(): Promise<WhatsAppStatus> {
+  return apiJson<WhatsAppStatus>('/api/me/whatsapp/disconnect', { method: 'POST' });
+}
+
+export async function getGoogleStatus(): Promise<GoogleStatus> {
+  return apiJson<GoogleStatus>('/api/me/google/status');
+}
+
+export async function getGoogleAuthUrl(): Promise<{ url: string }> {
+  return apiJson<{ url: string }>('/api/me/google/auth-url');
+}
+
+export async function disconnectGoogle(): Promise<void> {
+  await apiJson('/api/me/google/disconnect', { method: 'POST' });
+}
+
+export async function getGoogleCalendar(): Promise<{ connected: boolean; items: GoogleCalendarEvent[] }> {
+  return apiJson<{ connected: boolean; items: GoogleCalendarEvent[] }>('/api/me/google/calendar');
+}
+
+export async function createGoogleEvent(payload: {
+  title: string;
+  date: string;
+  start_time?: string;
+  end_time?: string;
+  location?: string;
+  description?: string;
+}): Promise<{ success: boolean; skipped?: boolean; id?: string; html_link?: string; title?: string }> {
+  return apiJson('/api/me/google/calendar/events', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+// Demo reset/seed are scoped to the authenticated user by the backend.
 export async function resetDemo(): Promise<any> {
-  const res = await fetch(`${API_BASE_URL}/demo/reset`, { method: 'POST' });
-  if (!res.ok) throw new Error('Failed to reset demo data');
-  return res.json();
+  return apiJson('/demo/reset', { method: 'POST' });
 }
 
 export async function seedDemo(): Promise<any> {
-  const res = await fetch(`${API_BASE_URL}/demo/seed`, { method: 'POST' });
-  if (!res.ok) throw new Error('Failed to seed demo data');
-  return res.json();
+  return apiJson('/demo/seed', { method: 'POST' });
 }

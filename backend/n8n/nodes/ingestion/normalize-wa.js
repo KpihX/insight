@@ -62,5 +62,6 @@ return [{
     content,
     timestamp,
     original_id: originalId,
+    owner_login: String(item.owner_login ?? 'admin'),
   },
 }];

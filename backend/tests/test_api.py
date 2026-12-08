@@ -16,29 +16,33 @@ def test_health_and_version():
         assert client.get("/version").json()["version"]
 
 
-def test_brief_matches_published_contract():
+def test_brief_matches_published_contract(auth_headers):
     with TestClient(app) as client:
-        body = client.get("/dashboard/brief?role=teacher&staff_id=staff_1").json()
+        headers = auth_headers(client)
+        body = client.get("/dashboard/brief?role=teacher&staff_id=staff_1", headers=headers).json()
         assert body["greeting"] == "Good morning, Sarah Lee."
         assert set(body["stats"]) == {"urgent", "important", "deadlines"}
         assert isinstance(body["focus"], list)
 
 
-def test_feed_filters_and_hides_archived():
+def test_feed_filters_and_hides_archived(auth_headers):
     with TestClient(app) as client:
-        feed = client.get("/dashboard/feed?role=teacher&staff_id=staff_1").json()
+        headers = auth_headers(client)
+        feed = client.get("/dashboard/feed?role=teacher&staff_id=staff_1", headers=headers).json()
         assert len(feed["items"]) >= 3
         assert all(item["status"] != "archived" for item in feed["items"])
         filtered = client.get(
-            "/dashboard/feed?role=teacher&staff_id=staff_1&categories=absence_report"
+            "/dashboard/feed?role=teacher&staff_id=staff_1&categories=absence_report",
+            headers=headers,
         ).json()
         assert filtered["items"]
         assert all(item["category"] == "absence_report" for item in filtered["items"])
 
 
-def test_detail_and_action_lifecycle():
+def test_detail_and_action_lifecycle(auth_headers):
     with TestClient(app) as client:
-        detail = client.get("/dashboard/event?id=SEED-EVENT-0001").json()
+        headers = auth_headers(client)
+        detail = client.get("/dashboard/event?id=SEED-EVENT-0001", headers=headers).json()
         assert detail["id"] == "SEED-EVENT-0001"
         assert detail["sender"]["name"] == "Jane Doe"
         handled = client.post(
@@ -49,6 +53,7 @@ def test_detail_and_action_lifecycle():
                 "actor_id": "staff_1",
                 "note": "unit test",
             },
+            headers=headers,
         ).json()
         assert handled == {
             "success": True,
@@ -56,40 +61,52 @@ def test_detail_and_action_lifecycle():
             "action": "handled",
             "new_status": "handled",
         }
-        assert client.get("/dashboard/event?id=SEED-EVENT-0001").json()["status"] == "handled"
+        assert client.get(
+            "/dashboard/event?id=SEED-EVENT-0001", headers=headers
+        ).json()["status"] == "handled"
         archived = client.post(
             "/dashboard/action",
             json={"event_id": "SEED-EVENT-0001", "action": "archive", "actor_id": "staff_1"},
+            headers=headers,
         )
         assert archived.json()["new_status"] == "archived"
-        assert client.get("/dashboard/event?id=SEED-EVENT-0001").json()["status"] == "archived"
+        assert client.get(
+            "/dashboard/event?id=SEED-EVENT-0001", headers=headers
+        ).json()["status"] == "archived"
         assert client.post(
-            "/dashboard/action", json={"event_id": "missing", "action": "handled"}
+            "/dashboard/action",
+            json={"event_id": "missing", "action": "handled"},
+            headers=headers,
         ).status_code == 404
         assert client.post(
-            "/dashboard/action", json={"event_id": "SEED-EVENT-0002", "action": "unknown"}
+            "/dashboard/action",
+            json={"event_id": "SEED-EVENT-0002", "action": "unknown"},
+            headers=headers,
         ).status_code == 400
 
 
-def test_demo_reset_restores_baseline():
+def test_demo_reset_restores_baseline(auth_headers):
     with TestClient(app) as client:
+        headers = auth_headers(client)
         client.post(
             "/dashboard/action",
             json={"event_id": "SEED-EVENT-0001", "action": "archive", "actor_id": "staff_1"},
+            headers=headers,
         )
-        result = client.post("/demo/reset").json()
+        result = client.post("/demo/reset", headers=headers).json()
         assert result["success"] is True
         assert result["events"] == 3
         assert result["staff"] > 0
         assert result["families"] > 0
-        detail = client.get("/dashboard/event?id=SEED-EVENT-0001").json()
+        detail = client.get("/dashboard/event?id=SEED-EVENT-0001", headers=headers).json()
         assert detail["status"] == "new"
-        alias = client.post("/api/admin/reset").json()
+        alias = client.post("/api/admin/reset", headers=headers).json()
         assert alias["success"] is True
 
 
-def test_webhook_ingestion_produces_calendar_patch():
+def test_webhook_ingestion_produces_calendar_patch(auth_headers):
     with TestClient(app) as client:
+        headers = auth_headers(client)
         response = client.post(
             "/webhooks/ingest",
             json={
@@ -107,7 +124,7 @@ def test_webhook_ingestion_produces_calendar_patch():
             },
         )
         assert response.json()["status"] == "accepted"
-        detail = client.get("/dashboard/event?id=TEST-MEETING-0001").json()
+        detail = client.get("/dashboard/event?id=TEST-MEETING-0001", headers=headers).json()
         patch = detail["assist"]["calendar_patch"]
         assert patch["should_render"] is True
         assert patch["date"] == "2026-03-16"

@@ -1,5 +1,13 @@
 # CHANGELOG ✨
 
+## [1.7.0] - 2026-12-08 🔐
+- [x] Added MongoDB-backed multi-user accounts with immutable logins, PBKDF2 password hashes, JWT bearer auth and admin/teacher/student RBAC.
+- [x] Scoped every event, dashboard read/action and demo reset/seed to the authenticated `owner_login`, with legacy unscoped events owned by `admin`.
+- [x] Upgraded the Baileys bridge to isolated per-user sessions with QR PNG data URLs; FastAPI proxies and inbound messages carry `owner_login`.
+- [x] Added per-user Google OAuth2 with Fernet-encrypted tokens, real Calendar read/create endpoints and a 60s unread-Gmail poller into the n8n email webhook.
+- [x] Added the Sign-in screen, bearer-aware API client, Settings cards (profile, security, WhatsApp, Google, demo, members) and private user menu, keeping Home/Inbox/To-do/Calendar styling intact.
+- [x] Preserved `owner_login` across all 11 n8n ingestion nodes and passed the new secrets through .env.example, Compose and GitLab CI. [OPENCODE]
+
 ## [1.6.0] - 2026-12-08 🏗️
 - [x] Removed Qdrant from Compose, Makefile/docs, environment templates and local runbooks: MongoDB is now the only persistence layer.
 - [x] Added `sapient-api`/`api` network aliases for the API on both `proxy` and `sapient`, and pointed the WhatsApp bridge at the n8n `wa-event` webhook in both Compose profiles.

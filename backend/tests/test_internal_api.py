@@ -61,8 +61,9 @@ def test_internal_classify_normalizes_missing_assist():
         assert result["assist"]["calendar_patch"]["should_render"] is False
 
 
-def test_internal_persist_upserts_and_reports_calendar_impact():
+def test_internal_persist_upserts_and_reports_calendar_impact(auth_headers):
     with TestClient(app) as client:
+        headers = auth_headers(client)
         event = _enriched_event()
         event.pop("staff_directory")
         event.update(
@@ -78,7 +79,7 @@ def test_internal_persist_upserts_and_reports_calendar_impact():
             "original_id": "INTERNAL-TEST-0001",
             "should_render": True,
         }
-        detail = client.get("/dashboard/event?id=INTERNAL-TEST-0001").json()
+        detail = client.get("/dashboard/event?id=INTERNAL-TEST-0001", headers=headers).json()
         assert detail["id"] == "INTERNAL-TEST-0001"
         assert detail["assist"]["calendar_patch"]["should_render"] is True
         assert detail["status"] == "new"
@@ -88,7 +89,7 @@ def test_internal_persist_upserts_and_reports_calendar_impact():
             "/internal/persist", json={**event, "summary": "Updated summary"}
         ).json()
         assert second["status"] == "stored"
-        assert client.get("/dashboard/event?id=INTERNAL-TEST-0001").json()["summary"] == (
+        assert client.get("/dashboard/event?id=INTERNAL-TEST-0001", headers=headers).json()["summary"] == (
             "Updated summary"
         )
 
@@ -109,9 +110,10 @@ def test_internal_persist_without_calendar_patch():
         assert generated["original_id"].startswith("n8n-")
 
 
-def test_internal_pipeline_end_to_end():
+def test_internal_pipeline_end_to_end(auth_headers):
     """Mirror the n8n node chain through the three FastAPI endpoints."""
     with TestClient(app) as client:
+        headers = auth_headers(client)
         directories = client.get("/internal/directories").json()
         enriched = _enriched_event()
         enriched["staff_directory"] = directories["staff"]
@@ -136,6 +138,6 @@ def test_internal_pipeline_end_to_end():
         )
         persisted = client.post("/internal/persist", json=finalized).json()
         assert persisted["should_render"] is True
-        assert client.get("/dashboard/event?id=INTERNAL-TEST-0001").json()["assist"][
+        assert client.get("/dashboard/event?id=INTERNAL-TEST-0001", headers=headers).json()["assist"][
             "calendar_patch"
         ]["date"] == "2026-03-16"

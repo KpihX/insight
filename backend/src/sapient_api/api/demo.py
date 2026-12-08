@@ -29,33 +29,48 @@ def seed_files() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[
     return staff, family, events
 
 
-async def seed() -> dict[str, int]:
+def _event_key(original_id: str, owner_login: str) -> str:
+    """Tenant-safe storage key; the admin baseline keeps the published ids."""
+    return original_id if owner_login == "admin" else f"{original_id}-{owner_login}"
+
+
+def _owned(events: list[dict[str, Any]], owner_login: str) -> list[dict[str, Any]]:
+    return [e for e in events if str(e.get("owner_login") or "admin") == owner_login]
+
+
+async def seed(owner_login: str = "admin") -> dict[str, int]:
     names = db.collection_names()
     store = db.store()
     staff, family, events = seed_files()
     for collection, key, rows in (
         (names["staff"], "staff_id", staff),
         (names["family"], "family_id", family),
-        (names["events"], "original_id", events),
     ):
         for row in rows:
             await store.upsert(collection, key, row)
+    for row in events:
+        document = dict(row)
+        document["owner_login"] = owner_login
+        original_id = str(document.get("original_id") or "")
+        document["original_id"] = _event_key(original_id, owner_login)
+        await store.upsert(names["events"], "original_id", document)
     return {"staff": len(staff), "families": len(family), "events": len(events)}
 
 
-async def reset(*, with_seed: bool = True) -> dict[str, int]:
+async def reset(*, with_seed: bool = True, owner_login: str = "admin") -> dict[str, int]:
+    """Reset only the caller's events; directories and other tenants stay intact."""
     names = db.collection_names()
     store = db.store()
-    for collection in names.values():
-        await store.clear(collection)
+    for event in _owned(await store.all(names["events"]), owner_login):
+        await store.delete(names["events"], "original_id", str(event.get("original_id") or ""))
     if with_seed:
-        return await seed()
+        return await seed(owner_login)
     return {"staff": 0, "families": 0, "events": 0}
 
 
 async def ensure_seeded() -> dict[str, int] | None:
-    """Seed only when the event collection is empty (used at startup)."""
+    """Seed the admin baseline only when the admin has no events (at startup)."""
     names = db.collection_names()
-    if await db.store().all(names["events"]):
+    if _owned(await db.store().all(names["events"]), "admin"):
         return None
-    return await seed()
+    return await seed("admin")

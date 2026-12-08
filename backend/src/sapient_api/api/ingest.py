@@ -71,6 +71,7 @@ def normalize_wa(payload: dict[str, Any]) -> dict[str, Any]:
         "content": body,
         "timestamp": _as_iso(payload.get("timestamp")),
         "original_id": str(payload.get("messageId") or payload.get("original_id") or ""),
+        "owner_login": str(payload.get("owner_login") or "admin"),
     }
 
 
@@ -85,6 +86,7 @@ def normalize_email(payload: dict[str, Any]) -> dict[str, Any]:
         "content": str(payload.get("body") or payload.get("content") or ""),
         "timestamp": _as_iso(payload.get("timestamp")),
         "original_id": str(payload.get("message_id") or payload.get("original_id") or ""),
+        "owner_login": str(payload.get("owner_login") or "admin"),
     }
 
 
@@ -99,6 +101,7 @@ def normalize_webhook(payload: dict[str, Any]) -> dict[str, Any]:
         "content": str(payload.get("content") or payload.get("body") or ""),
         "timestamp": _as_iso(payload.get("timestamp")),
         "original_id": str(payload.get("original_id") or payload.get("message_id") or ""),
+        "owner_login": str(payload.get("owner_login") or "admin"),
     }
 
 
