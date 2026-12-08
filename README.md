@@ -13,7 +13,7 @@ The current frontend source of truth lives directly in this repository under `fr
 
 ## Live links 🌐
 
-- Web application: [Sapient-AI on Vercel](https://insight-rose.vercel.app)
+- Web application: [Sapient-AI](https://sapient-ai.kpihx-labs.com)
 - Documentation mirror: [Sapient-AI presentation](https://kpihx.github.io/sapient-ai-presentation/#/README.md)
 
 That split is intentional:
@@ -99,7 +99,7 @@ WhatsApp admin message
 -> validated overlay in Home + Calendar
 ```
 
-The Sapient-AI frontend is deployed on Vercel, while the backend remains hosted through the published n8n endpoints and uses the unified `sapient-ai` runtime naming across workflows, containers and APIs.
+The Sapient-AI frontend is self-hosted in Docker (Vite + Nginx) behind Traefik and Cloudflare Tunnel, while ingestion is orchestrated by the 11-node n8n pipeline and backed by FastAPI + MongoDB under unified `sapient-ai` naming.
 
 ## Provenance note 📦
 
