@@ -1,0 +1,51 @@
+stages:
+  - deploy
+
+variables:
+  DOCKER_DRIVER: overlay2
+  GIT_CLEAN_FLAGS: -ffdx -e .env
+
+deploy_homelab:
+  stage: deploy
+  tags:
+    - homelab
+  only:
+    - main
+  script:
+    - echo "Deploying insight backend stack to homelab..."
+    - echo "NVIDIA_API_KEY=$NVIDIA_API_KEY" > .env
+    - echo "NVIDIA_BASE_URL=${NVIDIA_BASE_URL:-https://integrate.api.nvidia.com/v1}" >> .env
+    - echo "NVIDIA_MODEL=${NVIDIA_MODEL:-nvidia/nemotron-nano-9b-v2}" >> .env
+    - echo "MONGODB_DATABASE=${MONGODB_DATABASE:-nextgen}" >> .env
+    - echo "IMAP_HOST=$IMAP_HOST" >> .env
+    - echo "IMAP_USER=$IMAP_USER" >> .env
+    - echo "IMAP_PASSWORD=$IMAP_PASSWORD" >> .env
+    - echo "SMTP_HOST=$SMTP_HOST" >> .env
+    - echo "SMTP_USER=$SMTP_USER" >> .env
+    - echo "SMTP_PASSWORD=$SMTP_PASSWORD" >> .env
+    - echo "SMTP_FROM=$SMTP_FROM" >> .env
+    - echo "WA_PHONE=$WA_PHONE" >> .env
+    - echo "INSIGHT_API_HOST=$INSIGHT_API_HOST" >> .env
+    - echo "INSIGHT_FRONTEND_HOST=$INSIGHT_FRONTEND_HOST" >> .env
+    - echo "INSIGHT_N8N_PUBLIC_HOST=$INSIGHT_N8N_PUBLIC_HOST" >> .env
+    - echo "TRAEFIK_CERT_RESOLVER=${TRAEFIK_CERT_RESOLVER:-myresolver}" >> .env
+    - echo "VITE_API_BASE_URL=$VITE_API_BASE_URL" >> .env
+    - docker builder prune -af --filter "until=1h" || true
+    - docker compose config -q
+    - docker compose down --remove-orphans || true
+    - docker compose up -d --build --remove-orphans
+    - |
+      for attempt in $(seq 1 90); do
+        status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}starting{{end}}' insight-api 2>/dev/null || true)"
+        if [ "$status" = "healthy" ]; then break; fi
+        sleep 2
+      done
+    - |
+      if ! docker inspect --format '{{.State.Health.Status}}' insight-api | grep -qx healthy; then
+        docker ps -a --filter name=insight
+        docker logs --tail 120 insight-api
+        exit 1
+      fi
+    - docker exec insight-api curl -fsS http://127.0.0.1:8000/health
+    - docker logs --tail 25 insight-api
+    - docker image prune -f || true

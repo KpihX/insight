@@ -11,7 +11,7 @@ const parseNumber = (value: string | undefined, fallback: number) => {
 export const USE_REAL_API = parseBoolean(import.meta.env.VITE_USE_REAL_API, true);
 export const DEBUG_LIVE_EVENTS = parseBoolean(import.meta.env.VITE_DEBUG_LIVE_EVENTS, false);
 export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ?? 'https://nextgen-n8n.westeurope.cloudapp.azure.com/webhook';
+  import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000';
 export const DEFAULT_DASHBOARD_ROLE = import.meta.env.VITE_DASHBOARD_ROLE ?? 'teacher';
 export const DEFAULT_DASHBOARD_STAFF_ID = import.meta.env.VITE_DASHBOARD_STAFF_ID ?? 'staff_1';
 export const REFRESH_INTERVAL_MS = parseNumber(import.meta.env.VITE_REFRESH_INTERVAL_MS, 15000);

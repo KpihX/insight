@@ -1,0 +1,114 @@
+"""Contract tests for the published dashboard API and demo reset."""
+
+from __future__ import annotations
+
+from fastapi.testclient import TestClient
+
+from insight_api.api.main import app
+
+
+def test_health_and_version():
+    with TestClient(app) as client:
+        response = client.get("/health")
+        assert response.status_code == 200
+        assert response.json()["status"] == "ok"
+        assert response.json()["db_driver"] == "memory"
+        assert client.get("/version").json()["version"]
+
+
+def test_brief_matches_published_contract():
+    with TestClient(app) as client:
+        body = client.get("/dashboard/brief?role=teacher&staff_id=staff_1").json()
+        assert body["greeting"] == "Good morning, Sarah Lee."
+        assert set(body["stats"]) == {"urgent", "important", "deadlines"}
+        assert isinstance(body["focus"], list)
+
+
+def test_feed_filters_and_hides_archived():
+    with TestClient(app) as client:
+        feed = client.get("/dashboard/feed?role=teacher&staff_id=staff_1").json()
+        assert len(feed["items"]) >= 3
+        assert all(item["status"] != "archived" for item in feed["items"])
+        filtered = client.get(
+            "/dashboard/feed?role=teacher&staff_id=staff_1&categories=absence_report"
+        ).json()
+        assert filtered["items"]
+        assert all(item["category"] == "absence_report" for item in filtered["items"])
+
+
+def test_detail_and_action_lifecycle():
+    with TestClient(app) as client:
+        detail = client.get("/dashboard/event?id=SEED-EVENT-0001").json()
+        assert detail["id"] == "SEED-EVENT-0001"
+        assert detail["sender"]["name"] == "Jane Doe"
+        handled = client.post(
+            "/dashboard/action",
+            json={
+                "event_id": "SEED-EVENT-0001",
+                "action": "handled",
+                "actor_id": "staff_1",
+                "note": "unit test",
+            },
+        ).json()
+        assert handled == {
+            "success": True,
+            "event_id": "SEED-EVENT-0001",
+            "action": "handled",
+            "new_status": "handled",
+        }
+        assert client.get("/dashboard/event?id=SEED-EVENT-0001").json()["status"] == "handled"
+        archived = client.post(
+            "/dashboard/action",
+            json={"event_id": "SEED-EVENT-0001", "action": "archive", "actor_id": "staff_1"},
+        )
+        assert archived.json()["new_status"] == "archived"
+        assert client.get("/dashboard/event?id=SEED-EVENT-0001").json()["status"] == "archived"
+        assert client.post(
+            "/dashboard/action", json={"event_id": "missing", "action": "handled"}
+        ).status_code == 404
+        assert client.post(
+            "/dashboard/action", json={"event_id": "SEED-EVENT-0002", "action": "unknown"}
+        ).status_code == 400
+
+
+def test_demo_reset_restores_baseline():
+    with TestClient(app) as client:
+        client.post(
+            "/dashboard/action",
+            json={"event_id": "SEED-EVENT-0001", "action": "archive", "actor_id": "staff_1"},
+        )
+        result = client.post("/demo/reset").json()
+        assert result["success"] is True
+        assert result["events"] == 3
+        assert result["staff"] > 0
+        assert result["families"] > 0
+        detail = client.get("/dashboard/event?id=SEED-EVENT-0001").json()
+        assert detail["status"] == "new"
+        alias = client.post("/api/admin/reset").json()
+        assert alias["success"] is True
+
+
+def test_webhook_ingestion_produces_calendar_patch():
+    with TestClient(app) as client:
+        response = client.post(
+            "/webhooks/ingest",
+            json={
+                "source": "webhook",
+                "payload": {
+                    "original_id": "TEST-MEETING-0001",
+                    "source_system": "imap",
+                    "sender_name": "School Admin",
+                    "sender_contact": "admin@example.com",
+                    "receivers": ["staff_1"],
+                    "subject": "Mandatory coordination meeting",
+                    "content": "Please attend a meeting on Monday, March 16, 2026 from 2:00 PM to 3:00 PM.",
+                    "timestamp": "2026-03-14T11:30:00Z",
+                },
+            },
+        )
+        assert response.json()["status"] == "accepted"
+        detail = client.get("/dashboard/event?id=TEST-MEETING-0001").json()
+        patch = detail["assist"]["calendar_patch"]
+        assert patch["should_render"] is True
+        assert patch["date"] == "2026-03-16"
+        assert patch["start_time"] == "14:00"

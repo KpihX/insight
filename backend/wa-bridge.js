@@ -50,7 +50,7 @@ function buildN8nUrl() {
 
 const N8N_URL  = buildN8nUrl();
 const AUTH_DIR = resolve(process.env.WA_AUTH_PATH ?? './wa-auth');
-const WA_PHONE = process.env.WA_PHONE; // e.g. "33605957785" — set to skip prompt
+const WA_PHONE = process.env.WA_PHONE; // digits only; set to skip the interactive prompt
 
 let reconnectDelay = 1000;
 let pairingRequested = false; // guard: request pairing code only once
@@ -84,7 +84,7 @@ async function start() {
   // ── Pairing code — called ONCE right after socket creation ───
   if (!sock.authState.creds.registered && !pairingRequested) {
     pairingRequested = true;
-    const phone = WA_PHONE ?? await ask('\n[wa-bridge] Phone number (no + or spaces, e.g. 33605957785): ');
+    const phone = WA_PHONE ?? await ask('\n[wa-bridge] Phone number (no + or spaces): ');
     try {
       const code = await sock.requestPairingCode(phone.replace(/\D/g, ''));
       const fmt  = code.match(/.{1,4}/g)?.join('-') ?? code;

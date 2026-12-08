@@ -90,3 +90,57 @@ The SapientAI frontend is deployed on Vercel, while the backend remains hosted t
 - and temporary artifacts that should not define the current runtime.
 
 For implementation work, always start in `frontend/` or `backend/`.
+
+## Production stack 🏗️
+
+The monorepo now ships a reproducible, provider-agnostic stack. See [ARCHITECTURE.md](ARCHITECTURE.md) for the full topology.
+
+```text
+frontend/ (Vite + nginx)  ->  insight-api (FastAPI)  ->  MongoDB + Qdrant
+                                      |
+                                      +--> NVIDIA NIM (OpenAI-compatible, NVIDIA_API_KEY)
+                                      +--> WhatsApp bridge (Baileys) + IMAP/SMTP mail
+                                      +--> n8n (auto-imported proxy workflows)
+```
+
+Everything is configurable through root `.env` (template: `.env.example`) and `backend/config.jsonc`:
+
+```text
+Secrets/overrides : NVIDIA_API_KEY, IMAP_*, SMTP_*, WA_PHONE, public Traefik hosts
+Defaults/models   : backend/config.jsonc
+Ports             : docker-compose.override.example.yml (local only)
+```
+
+### Local run (exact)
+
+```bash
+cd insight
+make setup                  # copies .env + override templates, installs deps
+# fill NVIDIA_API_KEY in .env (optional locally: deterministic fallback is used)
+make up                     # builds and starts mongo, qdrant, api, wa-bridge, n8n, frontend
+make smoke                  # 9 published-API checks against http://localhost:8000
+make demo-reset             # restore the deterministic demo baseline
+```
+
+Surfaces:
+
+```text
+Frontend   http://localhost:3000
+API        http://localhost:8000  (/health, /dashboard/*, /demo/reset)
+WhatsApp   http://localhost:3001  (/health, /status, /send, /pair)
+n8n        http://localhost:5678
+```
+
+In production, publish only the Traefik `proxy` network and set `INSIGHT_API_HOST`,
+`INSIGHT_FRONTEND_HOST`, `INSIGHT_N8N_PUBLIC_HOST` and `VITE_API_BASE_URL` in `.env`.
+The frontend's visual design, copy and UX were not changed: only its API base URL
+and environment wiring were adapted to the new backend.
+
+### Verification
+
+```bash
+make config                 # docker compose config -q
+MAX_SECS=600 ~/.agents/skills/k-agy/scripts/test-guard.sh \
+  bash -c 'cd backend && uv run pytest -q -p no:cacheprovider'
+docker compose build api frontend
+```

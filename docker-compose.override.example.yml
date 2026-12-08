@@ -1,0 +1,28 @@
+# Copy to docker-compose.override.yml for local development.
+# Publishes the internal services on localhost and creates a local proxy
+# network so `docker compose up` works on a fresh machine.
+services:
+  mongo:
+    ports:
+      - "27017:27017"
+  qdrant:
+    ports:
+      - "6333:6333"
+  api:
+    ports:
+      - "8000:8000"
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000
+  wa-bridge:
+    ports:
+      - "3001:3001"
+  n8n:
+    ports:
+      - "5678:5678"
+  frontend:
+    ports:
+      - "3000:80"
+
+networks:
+  proxy:
+    external: false

@@ -357,3 +357,28 @@ The frontend now:
 - applies validated timetable patches locally so Home and Calendar stay synchronized
 
 The main remaining frontend work is product polish, not contract plumbing.
+
+## Production wiring (no design changes) 🐳
+
+The frontend is now buildable as a stateless nginx image. Only API wiring changed:
+`VITE_API_BASE_URL` now defaults to `http://localhost:8000` locally and is passed
+as a Docker build arg / Vercel env var in production. The published API paths,
+component tree, styles, copy and user experience are unchanged.
+
+```bash
+cd insight
+cp .env.example .env          # set VITE_API_BASE_URL for the target environment
+docker compose up -d --build frontend
+# or locally: cd frontend && npm run dev
+```
+
+Build-time variables (all optional, see `frontend/.env.example`):
+
+```text
+VITE_USE_REAL_API, VITE_DEBUG_LIVE_EVENTS, VITE_API_BASE_URL,
+VITE_DASHBOARD_ROLE, VITE_DASHBOARD_STAFF_ID,
+VITE_REFRESH_INTERVAL_MS, VITE_DEMO_CALENDAR_WEEK_START
+```
+
+An API-only helper `resetDemo()` / `seedDemo()` is available in
+`src/services/api.ts` for tooling; no UI control was added.

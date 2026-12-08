@@ -1,0 +1,63 @@
+{
+  // Single source of truth for non-secret runtime settings.
+  // Secrets stay in the root .env (see ../../.env.example). This file is
+  // bind-mounted into the container at /app/config.jsonc and read at startup.
+
+  "selection": {
+    "database": "mongo",
+    "classifier": "nvidia_nim",
+    "messaging": "baileys",
+    "mail": "imap_smtp"
+  },
+
+  "settings": {
+    "classifier": {
+      "model": "nvidia/nemotron-nano-9b-v2",
+      "base_url": "https://integrate.api.nvidia.com/v1",
+      "temperature": 0,
+      "max_tokens": 1500,
+      "timeout_seconds": 30.0,
+      // Deterministic fallback used when NVIDIA_API_KEY is absent or a call fails.
+      "fallback": "heuristic"
+    },
+    "database": {
+      "database_name": "nextgen",
+      "uri": "mongodb://localhost:27017",
+      "events_collection": "school_events",
+      "staff_collection": "staff_directory",
+      "family_collection": "family_directory"
+    },
+    "messaging": {
+      "wa_url": "http://localhost:3001",
+      "webhook_path": "/webhooks/whatsapp"
+    },
+    "mail": {
+      "poll_seconds": 60,
+      "mailbox": "INBOX",
+      "imap_port": 993,
+      "smtp_port": 587,
+      "webhook_path": "/webhooks/email"
+    },
+    "api": {
+      "host": "0.0.0.0",
+      "port": 8000,
+      "cors_origins": ["*"]
+    }
+  },
+
+  "prompts": {
+    "classifier_system": "You classify school communication into a strict JSON object. Keys: category (one of absence_report, deadline_or_form, schedule_change, administrative_notice, action_request, general), urgent (bool), important (bool), action_required (bool), summary (one concise English sentence), inferred_receivers (array of staff ids or names), assist (object with calendar_patch object). For any meeting, appointment or scheduled event, set assist.calendar_patch to {should_render: true, patch_type: 'meeting', date: 'YYYY-MM-DD', start_time: 'HH:MM', end_time: 'HH:MM', title: '...'} using 24-hour times. Otherwise set assist.calendar_patch to {should_render: false}. Return JSON only, no markdown.",
+    "classifier_user": "Event:\n{event}\n\nTemporal context:\n{temporal_context}\n\nCandidate staff:\n{staff_directory}"
+  },
+
+  "seed": {
+    "directory_path": "n8n/data/seed",
+    "events_file": "data/seed/school_events.json"
+  },
+
+  "runtime": {
+    "auto_seed": true,
+    "demo_week_start": "2026-03-16",
+    "debug": false
+  }
+}

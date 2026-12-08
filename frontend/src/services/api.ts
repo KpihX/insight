@@ -323,3 +323,17 @@ export async function postEventAction(id: string, action: string, actorId: strin
   if (!res.ok) throw new Error('Failed to post action');
   return res.json();
 }
+
+// Demo reset is exposed as an API helper only. No UI control is added here so
+// the visual design and user experience remain byte-for-byte unchanged.
+export async function resetDemo(): Promise<any> {
+  const res = await fetch(`${API_BASE_URL}/demo/reset`, { method: 'POST' });
+  if (!res.ok) throw new Error('Failed to reset demo data');
+  return res.json();
+}
+
+export async function seedDemo(): Promise<any> {
+  const res = await fetch(`${API_BASE_URL}/demo/seed`, { method: 'POST' });
+  if (!res.ok) throw new Error('Failed to seed demo data');
+  return res.json();
+}

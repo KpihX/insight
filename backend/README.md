@@ -230,3 +230,60 @@ WhatsApp sender alias kπx-labs
 - [n8n/internal.md](n8n/internal.md) — operational notes and workflow inventory
 - [CHANGELOG.md](../CHANGELOG.md) — project evolution log
 - [TODO.md](../TODO.md) — project roadmap and pending work
+
+## Production runtime (FastAPI) 🚀
+
+The n8n-first pipeline is preserved, and a canonical FastAPI service now runs the
+same contract locally and in production. Both are started by the root Compose file.
+
+```text
+backend/
+├── Dockerfile              multi-stage: Node bridge + uv environment + slim runtime
+├── config.jsonc            non-secret settings, model ids and endpoints
+├── pyproject.toml / uv.lock pinned Python dependencies
+├── src/insight_api/        FastAPI app, storage adapter, inference, demo helpers
+│   └── api/
+│       ├── main.py         routes: dashboard, webhooks, demo, health
+│       ├── ingest.py       normalize -> pre-classify -> finalize
+│       ├── classifier.py   NVIDIA NIM via OpenAI-compatible API + heuristic fallback
+│       ├── read.py         brief/feed/detail projections (n8n-equivalent)
+│       ├── actions.py      handled / archive lifecycle
+│       ├── db.py           MongoDB store + in-process test store
+│       ├── demo.py         deterministic seed / reset
+│       ├── mailer.py       IMAP intake + SMTP delivery
+│       └── whats.py        outbound WhatsApp via the bridge HTTP surface
+├── wa/bridge.mjs           Baileys bridge: /health, /status, /send, /pair
+├── data/seed/              baseline events for demo reset
+└── n8n/workflows/import/   exportable workflows auto-imported by n8n
+```
+
+### Inference
+
+`NVIDIA_API_KEY` activates the NVIDIA NIM OpenAI-compatible endpoint configured in
+`backend/config.jsonc` (`model`, `base_url`, `temperature`). The model returns
+category, urgency, receivers and `assist.calendar_patch`. Without a key, or if the
+call fails, a deterministic classifier keeps the full flow working and records
+`classifier_backend: "heuristic"` on the event. Secrets are never logged.
+
+### WhatsApp and mail
+
+The Baileys bridge owns the protocol, persists auth state on a named volume and
+posts real inbound messages to `POST /webhooks/whatsapp`. Outbound messages go
+through `POST /whatsapp/send` to the bridge's `/send`. The mail adapter polls IMAP
+(`IMAP_*`) and sends through SMTP (`SMTP_*`), exposed as `POST /webhooks/email` and
+`POST /mail/send`. Leaving `IMAP_HOST` / `SMTP_HOST` empty disables each side.
+
+### Demo reset
+
+`POST /demo/reset` (aliases `/api/demo/reset`, `/api/admin/reset`) clears the three
+collections and re-applies the deterministic seed — the same philosophy as
+stock-ai and the original `insight — Demo Reset v1.0` workflow. `POST /demo/seed`
+is idempotent.
+
+### Tests
+
+```bash
+cd backend
+MAX_SECS=600 ~/.agents/skills/k-agy/scripts/test-guard.sh \
+  uv run pytest -q -p no:cacheprovider
+```

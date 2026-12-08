@@ -1,5 +1,12 @@
 # CHANGELOG ✨
 
+## [1.4.0] - 2026-03-16 🏗️
+- [x] Added root production Compose stack with Traefik labels, MongoDB, Qdrant, n8n, FastAPI, WhatsApp bridge and nginx frontend.
+- [x] Added multi-stage Dockerfiles, Makefile, GitLab CI deploy pipeline and secrets-only root .env.example.
+- [x] Added canonical FastAPI service reproducing the published dashboard API, NVIDIA NIM classification and explicit calendar_patch contract.
+- [x] Added IMAP/SMTP mail adapter, Baileys bridge HTTP surface and importable n8n proxy workflows.
+- [x] Added deterministic demo reset/seed endpoints and frontend API helpers without touching the UI.
+
 ## [1.3.0] - 2026-03-15 🌬️
 - [x] Added a stable global scheduling dialog for live time events and propagated validated timetable patches to both Home and Calendar.
 - [x] Added a global non-time live toast and tuned its position and duration for hackathon visibility.

@@ -16,9 +16,17 @@ GEMINI.md
 
 # Runtime state
 backend/wa-auth/
+backend/wa-state/
 n8n-data/
 mongo-data/
 qdrant-data/
+
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
 
 # Temporary local artifacts
 *.zip

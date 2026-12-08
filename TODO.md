@@ -38,6 +38,8 @@
 - [ ] Add a second live scheduling scenario (reschedule / cancellation) beyond the current meeting creation flow.
 
 ## Ops Hygiene 🧰
+- [x] Validate `docker compose config`, unit tests and both image builds on the production branch.
+- [ ] Replace heuristic fallback with a pinned NVIDIA NIM production model once API keys are provisioned.
 - [ ] Add a release checklist before the repository is tagged publicly.
 - [x] Add a credential checklist for self-hosting on a fresh n8n instance.
 - [ ] Add a short deploy-and-smoke-test checklist for Vercel + published n8n backend.
