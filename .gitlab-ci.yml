@@ -68,6 +68,11 @@ deploy_homelab:
         docker exec "$N8N_CONTAINER_NAME" sh -c 'rm -rf /tmp/insight-workflows && mkdir -p /tmp/insight-workflows'
         docker cp backend/n8n/workflows/import/. "$N8N_CONTAINER_NAME:/tmp/insight-workflows/"
         docker exec "$N8N_CONTAINER_NAME" n8n import:workflow --input=/tmp/insight-workflows --separate || true
+        for wf_id in $(docker exec "$N8N_CONTAINER_NAME" n8n list:workflow | awk -F'|' '/insight/{print $1}'); do
+          echo "Activating n8n workflow $wf_id..."
+          docker exec "$N8N_CONTAINER_NAME" n8n update:workflow --id="$wf_id" --active=true || true
+        done
+        docker restart "$N8N_CONTAINER_NAME" || true
       fi
     - docker logs --tail 25 insight-api
     - docker image prune -f || true
