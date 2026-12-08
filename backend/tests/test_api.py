@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
-from insight_api.api.main import app
+from sapient_api.api.main import app
 
 
 def test_health_and_version():

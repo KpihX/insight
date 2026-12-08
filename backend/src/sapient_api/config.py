@@ -55,7 +55,7 @@ def _strip_jsonc(raw: str) -> str:
 
 
 def _default_config_path() -> Path:
-    override = os.environ.get("INSIGHT_CONFIG_FILE")
+    override = os.environ.get("SAPIENT_CONFIG_FILE")
     if override:
         return Path(override)
     packaged = Path("/app/config.jsonc")
@@ -89,7 +89,7 @@ def base_url(section: str) -> str:
     env_key = {
         "classifier": "NVIDIA_BASE_URL",
         "database": "MONGODB_URI",
-        "messaging": "INSIGHT_WA_URL",
+        "messaging": "SAPIENT_WA_URL",
     }.get(section, "")
     return os.environ.get(env_key, "").strip() or str(param(section, "base_url", param(section, "uri", "")))
 

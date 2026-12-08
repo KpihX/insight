@@ -1,4 +1,4 @@
-name: insight
+name: sapient-ai
 
 # Production topology. Public traffic enters through the external Traefik
 # `proxy` network; nothing is published on the host except in the local
@@ -6,7 +6,7 @@ name: insight
 services:
   mongo:
     image: mongo:7
-    container_name: insight-mongo
+    container_name: sapient-mongo
     restart: unless-stopped
     env_file:
       - path: .env
@@ -21,21 +21,21 @@ services:
       timeout: 5s
       retries: 10
     networks:
-      - insight
+      - sapient
 
   qdrant:
     image: qdrant/qdrant:latest
-    container_name: insight-qdrant
+    container_name: sapient-qdrant
     restart: unless-stopped
     volumes:
       - qdrant_data:/qdrant/storage
     networks:
-      - insight
+      - sapient
 
   api:
     build:
       context: ./backend
-    container_name: insight-api
+    container_name: sapient-api
     restart: unless-stopped
     env_file:
       - path: .env
@@ -43,9 +43,9 @@ services:
     environment:
       MONGODB_URI: mongodb://mongo:27017
       MONGODB_DATABASE: ${MONGODB_DATABASE:-nextgen}
-      INSIGHT_CONFIG_FILE: /app/config.jsonc
-      INSIGHT_WA_URL: http://wa-bridge:3001
-      INSIGHT_AUTO_SEED: ${INSIGHT_AUTO_SEED:-true}
+      SAPIENT_CONFIG_FILE: /app/config.jsonc
+      SAPIENT_WA_URL: http://wa-bridge:3001
+      SAPIENT_AUTO_SEED: ${SAPIENT_AUTO_SEED:-true}
       NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
       NVIDIA_BASE_URL: ${NVIDIA_BASE_URL:-https://integrate.api.nvidia.com/v1}
       NVIDIA_MODEL: ${NVIDIA_MODEL:-nvidia/nemotron-nano-9b-v2}
@@ -66,34 +66,34 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=proxy"
-      - "traefik.http.routers.insight.rule=Host(`${INSIGHT_API_HOST:-insight-api.localhost}`)"
-      - "traefik.http.routers.insight.entrypoints=websecure"
-      - "traefik.http.routers.insight.tls=true"
-      - "traefik.http.routers.insight.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-myresolver}"
-      - "traefik.http.routers.insight.middlewares=insight-headers"
-      - "traefik.http.routers.insight-fallback.rule=Host(`${INSIGHT_API_HOST_FALLBACK:-insight-api.homelab}`)"
-      - "traefik.http.routers.insight-fallback.entrypoints=websecure"
-      - "traefik.http.routers.insight-fallback.tls=true"
-      - "traefik.http.routers.insight-fallback.middlewares=insight-headers"
-      - "traefik.http.services.insight.loadbalancer.server.port=8000"
-      - "traefik.http.middlewares.insight-headers.headers.browserxssfilter=true"
-      - "traefik.http.middlewares.insight-headers.headers.contenttypenosniff=true"
+      - "traefik.http.routers.sapient.rule=Host(`${SAPIENT_API_HOST:-sapient-api.localhost}`)"
+      - "traefik.http.routers.sapient.entrypoints=websecure"
+      - "traefik.http.routers.sapient.tls=true"
+      - "traefik.http.routers.sapient.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-myresolver}"
+      - "traefik.http.routers.sapient.middlewares=sapient-headers"
+      - "traefik.http.routers.sapient-fallback.rule=Host(`${SAPIENT_API_HOST_FALLBACK:-sapient-api.homelab}`)"
+      - "traefik.http.routers.sapient-fallback.entrypoints=websecure"
+      - "traefik.http.routers.sapient-fallback.tls=true"
+      - "traefik.http.routers.sapient-fallback.middlewares=sapient-headers"
+      - "traefik.http.services.sapient.loadbalancer.server.port=8000"
+      - "traefik.http.middlewares.sapient-headers.headers.browserxssfilter=true"
+      - "traefik.http.middlewares.sapient-headers.headers.contenttypenosniff=true"
     networks:
       - proxy
-      - insight
+      - sapient
 
   wa-bridge:
     build:
       context: ./backend
-    container_name: insight-wa-bridge
+    container_name: sapient-wa-bridge
     restart: unless-stopped
     command: ["sh", "-c", "cd /app/wa && while true; do node bridge.mjs; code=$$?; echo \"[wa] bridge exited $$code, restarting in 2s...\"; sleep 2; done"]
     env_file:
       - path: .env
         required: false
     environment:
-      INSIGHT_API_URL: http://api:8000
-      INSIGHT_WA_WEBHOOK: http://api:8000/webhooks/whatsapp
+      SAPIENT_API_URL: http://api:8000
+      SAPIENT_WA_WEBHOOK: http://api:8000/webhooks/whatsapp
       WA_AUTH_PATH: /app/wa-state
       WA_BRIDGE_PORT: "3001"
       WA_PHONE: ${WA_PHONE:-}
@@ -109,7 +109,7 @@ services:
       retries: 10
       start_period: 20s
     networks:
-      - insight
+      - sapient
 
   frontend:
     build:
@@ -122,16 +122,16 @@ services:
         VITE_DASHBOARD_STAFF_ID: ${VITE_DASHBOARD_STAFF_ID:-staff_1}
         VITE_REFRESH_INTERVAL_MS: ${VITE_REFRESH_INTERVAL_MS:-15000}
         VITE_DEMO_CALENDAR_WEEK_START: ${VITE_DEMO_CALENDAR_WEEK_START:-2026-03-16}
-    container_name: insight-frontend
+    container_name: sapient-frontend
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=proxy"
-      - "traefik.http.routers.insight-frontend.rule=Host(`${INSIGHT_FRONTEND_HOST:-insight.localhost}`)"
-      - "traefik.http.routers.insight-frontend.entrypoints=websecure"
-      - "traefik.http.routers.insight-frontend.tls=true"
-      - "traefik.http.routers.insight-frontend.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-myresolver}"
-      - "traefik.http.services.insight-frontend.loadbalancer.server.port=80"
+      - "traefik.http.routers.sapient-frontend.rule=Host(`${SAPIENT_FRONTEND_HOST:-sapient.localhost}`)"
+      - "traefik.http.routers.sapient-frontend.entrypoints=websecure"
+      - "traefik.http.routers.sapient-frontend.tls=true"
+      - "traefik.http.routers.sapient-frontend.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-myresolver}"
+      - "traefik.http.services.sapient-frontend.loadbalancer.server.port=80"
     depends_on:
       api:
         condition: service_healthy
@@ -146,5 +146,5 @@ volumes:
 networks:
   proxy:
     external: true
-  insight:
+  sapient:
     driver: bridge

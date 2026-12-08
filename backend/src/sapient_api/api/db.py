@@ -86,7 +86,7 @@ _store: Store | None = None
 
 
 def driver() -> str:
-    return os.environ.get("INSIGHT_DB_DRIVER", str(param("database", "driver", "mongo"))).lower()
+    return os.environ.get("SAPIENT_DB_DRIVER", str(param("database", "driver", "mongo"))).lower()
 
 
 def collection_names() -> dict[str, str]:

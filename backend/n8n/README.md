@@ -1,4 +1,4 @@
-# insight — n8n Runtime ⚙️
+# sapient-ai — n8n Runtime ⚙️
 
 This directory is the local documentation and reconstruction layer for the shipped n8n-based system.
 
@@ -23,13 +23,13 @@ https://nextgen-n8n.westeurope.cloudapp.azure.com
 
 ```text
 Published
-- insight — Read API v1.0
-- insight — Action API v1.0
+- sapient-ai — Read API v1.0
+- sapient-ai — Action API v1.0
 
 Manual
-- insight — Ingestion v1.0
-- insight — Demo Seed v1.0
-- insight — Demo Reset v1.0
+- sapient-ai — Ingestion v1.0
+- sapient-ai — Demo Seed v1.0
+- sapient-ai — Demo Reset v1.0
 ```
 
 ## Directory map 🗂️

@@ -36,7 +36,7 @@ export default function SchedulePatchDialog() {
               </svg>
             </div>
             <div className="min-w-0">
-              <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#8A5A00]">Insight scheduling suggestion</div>
+              <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#8A5A00]">Sapient-AI scheduling suggestion</div>
               <h2 className="font-display text-[27px] leading-[1.1] text-text-main mt-1">A new meeting can be added to the timetable.</h2>
               <p className="text-[13px] text-text-2 mt-2 leading-[1.5]">
                 {currentSuggestion.summary}

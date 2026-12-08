@@ -184,7 +184,7 @@ export default function Calendar() {
         </div>
 
         <div className="text-[12px] text-text-3">
-          Validated Insight overlays appear directly on the timetable.
+          Validated Sapient-AI overlays appear directly on the timetable.
         </div>
       </div>
 
@@ -246,7 +246,7 @@ export default function Calendar() {
                         <div className="text-[10px] font-medium opacity-80 truncate">{event.location}</div>
                       )}
                       {event.variant === 'overlay' && (
-                        <div className="text-[10px] font-bold uppercase opacity-90 mt-auto">Insight overlay</div>
+                        <div className="text-[10px] font-bold uppercase opacity-90 mt-auto">Sapient-AI overlay</div>
                       )}
                       {event.type === 'new' && event.variant !== 'overlay' && (
                         <div className="text-[10px] font-bold uppercase opacity-80 mt-auto">New</div>

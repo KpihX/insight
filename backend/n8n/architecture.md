@@ -1,4 +1,4 @@
-# insight — n8n Architecture
+# sapient-ai — n8n Architecture
 
 ## End-to-end view
 

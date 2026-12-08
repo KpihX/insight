@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from insight_api.api.classifier import heuristic_classification, parse_classification
-from insight_api.api.ingest import (
+from sapient_api.api.classifier import heuristic_classification, parse_classification
+from sapient_api.api.ingest import (
     calendar_patch_from_text,
     finalize,
     normalize,

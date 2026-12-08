@@ -1,5 +1,12 @@
 # CHANGELOG ✨
 
+## [1.5.0] - 2026-12-08 🏷️
+- [x] Unified the brand across both repositories: `insight` / `SapientAI` / `Sapient.AI` -> `sapient-ai` / `Sapient-AI`.
+- [x] Renamed the backend Python package to `sapient_api`, the Compose project to `sapient-ai`, containers/services to `sapient-*`, and environment variables to `SAPIENT_*`.
+- [x] Renamed the n8n proxy workflows to `sapient-ai — …` and pointed their fallback URL at `http://sapient-api:8000`.
+- [x] Updated frontend brand copy only; visual design, layout, colors and UX are unchanged.
+- [x] Added legacy `insight` project teardown in CI so upgrades leave zero stale containers.
+
 ## [1.4.0] - 2026-03-16 🏗️
 - [x] Added root production Compose stack with Traefik labels, MongoDB, Qdrant, n8n, FastAPI, WhatsApp bridge and nginx frontend.
 - [x] Added multi-stage Dockerfiles, Makefile, GitLab CI deploy pipeline and secrets-only root .env.example.
@@ -26,7 +33,7 @@
 - [x] Restructured the repository into a clean monorepo layout with `frontend/` and `backend/` as first-class directories.
 - [x] Imported the local frontend codebase into `frontend/` and documented its current screens, API wiring, and demo posture.
 - [x] Moved the WhatsApp bridge runtime and auth state under `backend/` so the backend concerns live together.
-- [x] Removed temporary handoff clutter from the root, including `insight.zip` and the stale root `node_modules/`.
+- [x] Removed temporary handoff clutter from the root, including `sapient-ai.zip` and the stale root `node_modules/`.
 - [x] Rewrote the repository documentation into three layers: root overview, frontend README, and backend README.
 - [x] Realigned the backend n8n documentation after the monorepo move so all internal links point to the new `backend/n8n/` structure.
 - [x] Kept the published API contract explicit, including `assist.calendar_patch`, so the frontend does not need to infer timetable behavior heuristically.

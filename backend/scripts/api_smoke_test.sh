@@ -119,7 +119,7 @@ run_test() {
   printf '\n'
 }
 
-headline "insight API smoke tests"
+headline "sapient-ai API smoke tests"
 printf 'Base URL: %s\n' "$BASE_URL"
 
 run_test \

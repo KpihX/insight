@@ -182,7 +182,7 @@ def preclassify(
         else:
             receivers.add(str(token))
 
-    timezone_name = os.environ.get("INSIGHT_TIMEZONE", "Europe/Paris")
+    timezone_name = os.environ.get("SAPIENT_TIMEZONE", "Europe/Paris")
     try:
         moment = datetime.fromisoformat(str(event["timestamp"]).replace("Z", "+00:00"))
         local = moment.astimezone(ZoneInfo(timezone_name))

@@ -1,4 +1,4 @@
-# insight — API
+# sapient-ai — API
 
 ## Base URL
 

@@ -1,20 +1,20 @@
-# SapientAI frontend + insight backend ✨
+# Sapient-AI frontend + sapient-ai backend ✨
 
 > **lightweight by design**
 
 This monorepo is now organized around two explicit layers:
 
 ```text
-frontend/ -> the visible SapientAI teacher-facing product surface
-backend/  -> the insight n8n-first ingestion, storage, and API layer
+frontend/ -> the visible Sapient-AI teacher-facing product surface
+backend/  -> the sapient-ai n8n-first ingestion, storage, and API layer
 ```
 
 The current frontend source of truth lives directly in this repository under `frontend/`.
 
 ## Live links 🌐
 
-- Web application: [SapientAI on Vercel](https://insight-rose.vercel.app)
-- Documentation mirror: [SapientAI presentation](https://kpihx.github.io/insight-presentation/#/README.md)
+- Web application: [Sapient-AI on Vercel](https://insight-rose.vercel.app)
+- Documentation mirror: [Sapient-AI presentation](https://kpihx.github.io/sapient-ai-presentation/#/README.md)
 
 That split is intentional:
 
@@ -29,11 +29,11 @@ communication ingestion + classification + persistence + APIs
 ## Repository map 🗂️
 
 ```text
-insight/
+sapient-ai/
 ├── README.md
 ├── frontend/
 ├── backend/
-├── presentation/  -> local GitHub Pages mirror (separate local repo)
+├── sapient-ai-presentation/  -> local GitHub Pages mirror (separate local repo)
 └── refs/
 ```
 
@@ -50,11 +50,11 @@ insight/
 The frontend and backend are intentionally decoupled:
 
 ```text
-SapientAI frontend refresh
+Sapient-AI frontend refresh
 -> calls published backend routes
 
 backend
--> remains the canonical insight ingestion + event system
+-> remains the canonical sapient-ai ingestion + event system
 ```
 
 The backend is documented as the source of truth for:
@@ -79,7 +79,7 @@ WhatsApp admin message
 -> validated overlay in Home + Calendar
 ```
 
-The SapientAI frontend is deployed on Vercel, while the backend remains hosted through the published n8n endpoints and still keeps the `insight` runtime naming for workflow stability.
+The Sapient-AI frontend is deployed on Vercel, while the backend remains hosted through the published n8n endpoints and uses the unified `sapient-ai` runtime naming across workflows, containers and APIs.
 
 ## Provenance note 📦
 
@@ -96,11 +96,11 @@ For implementation work, always start in `frontend/` or `backend/`.
 The monorepo now ships a reproducible, provider-agnostic stack. See [ARCHITECTURE.md](ARCHITECTURE.md) for the full topology.
 
 ```text
-frontend/ (Vite + nginx)  ->  insight-api (FastAPI)  ->  MongoDB + Qdrant
-                                      |
-                                      +--> NVIDIA NIM (OpenAI-compatible, NVIDIA_API_KEY)
-                                      +--> WhatsApp bridge (Baileys) + IMAP/SMTP mail
-                                      +--> n8n (auto-imported proxy workflows)
+frontend/ (Vite + nginx)  ->  sapient-api (FastAPI)  ->  MongoDB + Qdrant
+                                       |
+                                       +--> NVIDIA NIM (OpenAI-compatible, NVIDIA_API_KEY)
+                                       +--> WhatsApp bridge (Baileys) + IMAP/SMTP mail
+                                       +--> n8n (auto-imported proxy workflows)
 ```
 
 Everything is configurable through root `.env` (template: `.env.example`) and `backend/config.jsonc`:
@@ -114,7 +114,7 @@ Ports             : docker-compose.override.example.yml (local only)
 ### Local run (exact)
 
 ```bash
-cd insight
+cd sapient-ai
 make setup                  # copies .env + override templates, installs deps
 # fill NVIDIA_API_KEY in .env (optional locally: deterministic fallback is used)
 make up                     # builds and starts mongo, qdrant, api, wa-bridge, n8n, frontend
@@ -131,10 +131,10 @@ WhatsApp   http://localhost:3001  (/health, /status, /send, /pair)
 n8n        http://localhost:5678
 ```
 
-In production, publish only the Traefik `proxy` network and set `INSIGHT_API_HOST`,
-`INSIGHT_FRONTEND_HOST`, `INSIGHT_N8N_PUBLIC_HOST` and `VITE_API_BASE_URL` in `.env`.
-The frontend's visual design, copy and UX were not changed: only its API base URL
-and environment wiring were adapted to the new backend.
+In production, publish only the Traefik `proxy` network and set `SAPIENT_API_HOST`,
+`SAPIENT_FRONTEND_HOST`, `SAPIENT_N8N_PUBLIC_HOST` and `VITE_API_BASE_URL` in `.env`.
+The frontend's visual design, layout, colors and UX are unchanged: only brand copy
+and API/environment wiring were updated.
 
 ### Verification
 

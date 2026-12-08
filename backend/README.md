@@ -1,6 +1,6 @@
-# insight backend ⚙️
+# sapient-ai backend ⚙️
 
-> `insight` backend is the n8n-first operational layer of the project.
+> `sapient-ai` backend is the n8n-first operational layer of the project.
 
 It ingests fragmented school communication, classifies it into a shared event model, stores canonical event records, and exposes the API consumed by the frontend.
 
@@ -21,11 +21,12 @@ The visible frontend that consumes this backend is documented separately:
 Public naming note:
 
 ```text
-frontend product brand -> SapientAI
-backend runtime name   -> insight
+frontend product brand -> Sapient-AI
+backend runtime name   -> sapient-ai
 ```
 
-That split is intentional so the user-facing brand can evolve without breaking n8n workflow names, storage keys, or published backend contracts.
+That unified brand is intentional: the visible product, n8n workflow names,
+storage keys and published backend contracts all share the same sapient-ai identity.
 
 ## What lives here 🗂️
 
@@ -45,14 +46,14 @@ backend/
 
 ### Published workflows
 
-- `insight — Read API v1.0`
-- `insight — Action API v1.0`
+- `sapient-ai — Read API v1.0`
+- `sapient-ai — Action API v1.0`
 
 ### Manual workflows
 
-- `insight — Ingestion v1.0`
-- `insight — Demo Seed v1.0`
-- `insight — Demo Reset v1.0`
+- `sapient-ai — Ingestion v1.0`
+- `sapient-ai — Demo Seed v1.0`
+- `sapient-ai — Demo Reset v1.0`
 
 That split is intentional for hackathon safety:
 
@@ -181,7 +182,7 @@ Start here:
 In n8n:
 
 ```text
-insight — Demo Reset v1.0
+sapient-ai — Demo Reset v1.0
 -> run "Reset demo data"
 ```
 
@@ -190,7 +191,7 @@ insight — Demo Reset v1.0
 In n8n:
 
 ```text
-insight — Demo Seed v1.0
+sapient-ai — Demo Seed v1.0
 -> run "Seed Demo Data"
 ```
 
@@ -241,7 +242,7 @@ backend/
 ├── Dockerfile              multi-stage: Node bridge + uv environment + slim runtime
 ├── config.jsonc            non-secret settings, model ids and endpoints
 ├── pyproject.toml / uv.lock pinned Python dependencies
-├── src/insight_api/        FastAPI app, storage adapter, inference, demo helpers
+├── src/sapient_api/        FastAPI app, storage adapter, inference, demo helpers
 │   └── api/
 │       ├── main.py         routes: dashboard, webhooks, demo, health
 │       ├── ingest.py       normalize -> pre-classify -> finalize
@@ -277,7 +278,7 @@ through `POST /whatsapp/send` to the bridge's `/send`. The mail adapter polls IM
 
 `POST /demo/reset` (aliases `/api/demo/reset`, `/api/admin/reset`) clears the three
 collections and re-applies the deterministic seed — the same philosophy as
-stock-ai and the original `insight — Demo Reset v1.0` workflow. `POST /demo/seed`
+stock-ai and the original `sapient-ai — Demo Reset v1.0` workflow. `POST /demo/seed`
 is idempotent.
 
 ### Tests

@@ -123,7 +123,7 @@ async def poll_once() -> int:
     try:
         raw_messages = await asyncio.to_thread(_fetch)
     except Exception as exc:  # noqa: BLE001 - a failed poll must not stop the API
-        return 0 if not _env("INSIGHT_DEBUG") else _log(sanitize_error(exc))
+        return 0 if not _env("SAPIENT_DEBUG") else _log(sanitize_error(exc))
 
     count = 0
     for number, raw in raw_messages:

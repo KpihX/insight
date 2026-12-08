@@ -1,4 +1,4 @@
-# insight — Local Code Node Sources
+# sapient-ai — Local Code Node Sources
 
 This directory stores the local source of the important logic embedded in the online n8n instance.
 

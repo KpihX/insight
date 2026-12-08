@@ -19,7 +19,7 @@
 - [x] Add a single global toast for live non-time events without duplicating reminders inside Calendar.
 - [ ] Reduce or isolate remaining static UI placeholders so reviewers can distinguish live backend data from intentional mock scaffolding.
 - [ ] Remove the temporary live debug panel and any leftover debug-only traces once the live demo path is fully locked.
-- [ ] Add a lightweight production branding pass for the deployed Vercel build.
+- [x] Completed the unified Sapient-AI branding pass for the deployed Vercel build.
 
 ## Backend Follow-Up ⚙️
 - [ ] Export full n8n workflow JSON snapshots directly from the online instance and store them next to the local blueprints.
@@ -33,7 +33,7 @@
 ## Product Direction 🧭
 - [ ] Add acknowledgment tracking semantics beyond `handled` and `archived`.
 - [ ] Add role-specific dashboards for parents and secretariat.
-- [ ] Introduce retrieval-assisted chat on top of `insight_school_events`.
+- [ ] Introduce retrieval-assisted chat on top of the `sapient-ai` school-event store.
 - [x] Tighten the frontend demo flow so inbox actions and timetable overlays feel fully synchronized.
 - [ ] Add a second live scheduling scenario (reschedule / cancellation) beyond the current meeting creation flow.
 

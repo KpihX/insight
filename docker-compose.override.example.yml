@@ -19,21 +19,21 @@ services:
       - "3001:3001"
   n8n:
     image: docker.n8n.io/n8nio/n8n:latest
-    container_name: insight-n8n
+    container_name: sapient-n8n
     restart: unless-stopped
     env_file:
       - path: .env
         required: false
     environment:
-      N8N_HOST: ${INSIGHT_N8N_HOST:-localhost}
+      N8N_HOST: ${SAPIENT_N8N_HOST:-localhost}
       N8N_PORT: "5678"
-      N8N_PROTOCOL: ${INSIGHT_N8N_PROTOCOL:-http}
-      N8N_EDITOR_BASE_URL: ${INSIGHT_N8N_BASE_URL:-http://localhost:5678}
+      N8N_PROTOCOL: ${SAPIENT_N8N_PROTOCOL:-http}
+      N8N_EDITOR_BASE_URL: ${SAPIENT_N8N_BASE_URL:-http://localhost:5678}
       WEBHOOK_URL: ${WEBHOOK_URL:-http://localhost:5678}
       N8N_SECURE_COOKIE: "false"
       N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
       N8N_DIAGNOSTICS_ENABLED: "false"
-      INSIGHT_API_URL: http://api:8000
+      SAPIENT_API_URL: http://api:8000
     entrypoint: ["/bin/sh", "-c"]
     command: >-
       n8n import:workflow --input=/import/workflows --separate || true; exec n8n start
@@ -49,7 +49,7 @@ services:
         condition: service_healthy
     networks:
       - proxy
-      - insight
+      - sapient
   frontend:
     ports:
       - "3000:80"

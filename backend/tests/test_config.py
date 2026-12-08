@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from insight_api import config
+from sapient_api import config
 
 
 def test_config_jsonc_comments_are_stripped():

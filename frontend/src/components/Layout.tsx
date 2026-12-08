@@ -17,11 +17,11 @@ export default function Layout() {
       <nav className="bg-surface border-b-[0.5px] border-border-strong flex items-center px-6 h-[52px] sticky top-0 z-10">
         <div className="flex items-center gap-3 mr-8 shrink-0">
           <img
-            src="/sapientai-logo.png"
-            alt="SapientAI"
+            src="/sapient-ai-logo.png"
+            alt="Sapient-AI"
             className="h-8 w-8 rounded-[10px] object-contain"
           />
-          <span className="font-display text-[20px] text-text-main tracking-[-0.3px]">SapientAI</span>
+          <span className="font-display text-[20px] text-text-main tracking-[-0.3px]">Sapient-AI</span>
         </div>
         
         <div className="flex gap-[2px] flex-1">

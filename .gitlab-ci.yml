@@ -12,7 +12,7 @@ deploy_homelab:
   only:
     - main
   script:
-    - echo "Deploying insight stack to homelab..."
+    - echo "Deploying sapient-ai stack to homelab..."
     - echo "NVIDIA_API_KEY=$NVIDIA_API_KEY" > .env
     - echo "NVIDIA_BASE_URL=${NVIDIA_BASE_URL:-https://integrate.api.nvidia.com/v1}" >> .env
     - echo "NVIDIA_MODEL=${NVIDIA_MODEL:-nvidia/nemotron-nano-9b-v2}" >> .env
@@ -25,28 +25,30 @@ deploy_homelab:
     - echo "SMTP_PASSWORD=$SMTP_PASSWORD" >> .env
     - echo "SMTP_FROM=$SMTP_FROM" >> .env
     - echo "WA_PHONE=$WA_PHONE" >> .env
-    - echo "INSIGHT_API_HOST=$INSIGHT_API_HOST" >> .env
-    - echo "INSIGHT_API_HOST_FALLBACK=${INSIGHT_API_HOST_FALLBACK:-insight-api.homelab}" >> .env
-    - echo "INSIGHT_FRONTEND_HOST=$INSIGHT_FRONTEND_HOST" >> .env
+    - echo "SAPIENT_API_HOST=$SAPIENT_API_HOST" >> .env
+    - echo "SAPIENT_API_HOST_FALLBACK=${SAPIENT_API_HOST_FALLBACK:-sapient-api.homelab}" >> .env
+    - echo "SAPIENT_FRONTEND_HOST=$SAPIENT_FRONTEND_HOST" >> .env
     - echo "TRAEFIK_CERT_RESOLVER=${TRAEFIK_CERT_RESOLVER:-myresolver}" >> .env
     - echo "VITE_API_BASE_URL=$VITE_API_BASE_URL" >> .env
     - docker builder prune -af --filter "until=1h" || true
-    - docker compose -p insight config -q
+    - docker compose -p sapient-ai config -q
+    # One-time upgrade cleanup: remove the legacy `insight` project so zero stale containers remain.
     - docker compose -p insight down --remove-orphans || true
-    - docker compose -p insight up -d --build --remove-orphans
+    - docker compose -p sapient-ai down --remove-orphans || true
+    - docker compose -p sapient-ai up -d --build --remove-orphans
     - |
       for attempt in $(seq 1 90); do
-        status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}starting{{end}}' insight-api 2>/dev/null || true)"
+        status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}starting{{end}}' sapient-api 2>/dev/null || true)"
         if [ "$status" = "healthy" ]; then break; fi
         sleep 2
       done
     - |
-      if ! docker inspect --format '{{.State.Health.Status}}' insight-api | grep -qx healthy; then
-        docker ps -a --filter name=insight
-        docker logs --tail 120 insight-api
+      if ! docker inspect --format '{{.State.Health.Status}}' sapient-api | grep -qx healthy; then
+        docker ps -a --filter name=sapient
+        docker logs --tail 120 sapient-api
         exit 1
       fi
-    - docker exec insight-api curl -fsS http://127.0.0.1:8000/health
+    - docker exec sapient-api curl -fsS http://127.0.0.1:8000/health
     - |
       if [ -n "${N8N_CONTAINER_NAME:-}" ] && docker ps --format '{{.Names}}' | grep -qx "$N8N_CONTAINER_NAME"; then
         if [ -n "${N8N_COMPOSE_DIR:-}" ] && [ -n "${N8N_LEGACY_WEBHOOK_HOST:-}" ] && [ -n "${N8N_PUBLIC_HOST:-}" ] && [ -d "$N8N_COMPOSE_DIR" ]; then
@@ -64,15 +66,15 @@ deploy_homelab:
             sleep 5
           fi
         fi
-        echo "Syncing insight workflows into shared n8n container ($N8N_CONTAINER_NAME)..."
-        docker exec "$N8N_CONTAINER_NAME" sh -c 'rm -rf /tmp/insight-workflows && mkdir -p /tmp/insight-workflows'
-        docker cp backend/n8n/workflows/import/. "$N8N_CONTAINER_NAME:/tmp/insight-workflows/"
-        docker exec "$N8N_CONTAINER_NAME" n8n import:workflow --input=/tmp/insight-workflows --separate || true
-        for wf_id in $(docker exec "$N8N_CONTAINER_NAME" n8n list:workflow | awk -F'|' '/insight/{print $1}'); do
+        echo "Syncing sapient-ai workflows into shared n8n container ($N8N_CONTAINER_NAME)..."
+        docker exec "$N8N_CONTAINER_NAME" sh -c 'rm -rf /tmp/sapient-ai-workflows && mkdir -p /tmp/sapient-ai-workflows'
+        docker cp backend/n8n/workflows/import/. "$N8N_CONTAINER_NAME:/tmp/sapient-ai-workflows/"
+        docker exec "$N8N_CONTAINER_NAME" n8n import:workflow --input=/tmp/sapient-ai-workflows --separate || true
+        for wf_id in $(docker exec "$N8N_CONTAINER_NAME" n8n list:workflow | awk -F'|' '/sapient-ai/{print $1}'); do
           echo "Activating n8n workflow $wf_id..."
           docker exec "$N8N_CONTAINER_NAME" n8n update:workflow --id="$wf_id" --active=true || true
         done
         docker restart "$N8N_CONTAINER_NAME" || true
       fi
-    - docker logs --tail 25 insight-api
+    - docker logs --tail 25 sapient-api
     - docker image prune -f || true

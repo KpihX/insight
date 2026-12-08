@@ -12,7 +12,7 @@ services:
       timeout: 5s
       retries: 10
     networks:
-      - insight-net
+      - sapient-net
 
   qdrant:
     image: qdrant/qdrant:latest
@@ -22,7 +22,7 @@ services:
     volumes:
       - qdrant-data:/qdrant/storage
     networks:
-      - insight-net
+      - sapient-net
 
   n8n:
     image: docker.n8n.io/n8nio/n8n:latest
@@ -39,10 +39,10 @@ services:
       qdrant:
         condition: service_started
     networks:
-      - insight-net
+      - sapient-net
 
 networks:
-  insight-net:
+  sapient-net:
     driver: bridge
 
 volumes:

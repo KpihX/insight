@@ -1,4 +1,4 @@
-"""FastAPI application for the production insight stack.
+"""FastAPI application for the production sapient-ai stack.
 
 It preserves the published n8n API contract, adds real webhook intake for
 WhatsApp and mail, NVIDIA NIM inference, a deterministic demo reset, and the
@@ -36,7 +36,7 @@ _mail_stop: asyncio.Event | None = None
 async def lifespan(_app: FastAPI):
     global _mail_stop
     await db.connect()
-    if str(os.environ.get("INSIGHT_AUTO_SEED", config.param("runtime", "auto_seed", True))).lower() in {
+    if str(os.environ.get("SAPIENT_AUTO_SEED", config.param("runtime", "auto_seed", True))).lower() in {
         "1", "true", "yes"
     }:
         await demo.ensure_seeded()
@@ -49,7 +49,7 @@ async def lifespan(_app: FastAPI):
     await db.close()
 
 
-app = FastAPI(title="insight API", version=get_version(), lifespan=lifespan)
+app = FastAPI(title="sapient-ai API", version=get_version(), lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[str(o) for o in config.param("api", "cors_origins", ["*"])],
@@ -68,7 +68,7 @@ def run() -> None:
     import uvicorn
 
     uvicorn.run(
-        "insight_api.api.main:app",
+        "sapient_api.api.main:app",
         host=str(config.param("api", "host", "0.0.0.0")),
         port=int(config.param("api", "port", 8000)),
     )

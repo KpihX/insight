@@ -1,5 +1,5 @@
 {
-  "name": "insight — Read API proxy v1.0",
+  "name": "sapient-ai — Read API proxy v1.0",
   "nodes": [
     {
       "parameters": {"httpMethod": "GET", "path": "dashboard/brief", "responseMode": "responseNode", "options": {}},
@@ -13,7 +13,7 @@
     {
       "parameters": {
         "method": "GET",
-        "url": "={{ $env.INSIGHT_API_URL || 'http://insight-api:8000' }}/dashboard/brief",
+        "url": "={{ $env.SAPIENT_API_URL || 'http://sapient-api:8000' }}/dashboard/brief",
         "sendQuery": true,
         "queryParameters": {"parameters": [
           {"name": "role", "value": "={{ $json.query.role }}"},
@@ -47,7 +47,7 @@
     {
       "parameters": {
         "method": "GET",
-        "url": "={{ $env.INSIGHT_API_URL || 'http://insight-api:8000' }}/dashboard/feed",
+        "url": "={{ $env.SAPIENT_API_URL || 'http://sapient-api:8000' }}/dashboard/feed",
         "sendQuery": true,
         "queryParameters": {"parameters": [
           {"name": "role", "value": "={{ $json.query.role }}"},
@@ -84,7 +84,7 @@
     {
       "parameters": {
         "method": "GET",
-        "url": "={{ $env.INSIGHT_API_URL || 'http://insight-api:8000' }}/dashboard/event",
+        "url": "={{ $env.SAPIENT_API_URL || 'http://sapient-api:8000' }}/dashboard/event",
         "sendQuery": true,
         "queryParameters": {"parameters": [
           {"name": "id", "value": "={{ $json.query.id }}"}

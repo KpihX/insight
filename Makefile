@@ -59,14 +59,14 @@ check:  ## Run backend unit tests and the frontend typecheck
 	@cd frontend && npm run lint
 
 api-dev:  ## Run the FastAPI backend locally with reload (port 8000)
-	@cd backend && INSIGHT_DB_DRIVER=mongo uv run uvicorn insight_api.api.main:app --reload --port 8000
+	@cd backend && SAPIENT_DB_DRIVER=mongo uv run uvicorn sapient_api.api.main:app --reload --port 8000
 
 frontend-dev:  ## Run the Vite frontend locally with HMR (port 3000)
 	@cd frontend && npm run dev
 
 dev:  ## Run backend and frontend together in this terminal
 	@trap 'kill 0' EXIT; \
-	  (cd backend && INSIGHT_DB_DRIVER=mongo uv run uvicorn insight_api.api.main:app --reload --port 8000) & \
+	  (cd backend && SAPIENT_DB_DRIVER=mongo uv run uvicorn sapient_api.api.main:app --reload --port 8000) & \
 	  (cd frontend && npm run dev) & \
 	  wait
 

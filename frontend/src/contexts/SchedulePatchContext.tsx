@@ -45,8 +45,8 @@ interface SchedulePatchContextType {
   applySuggestion: (patch: AppliedCalendarPatch) => void;
 }
 
-const APPLIED_PATCHES_STORAGE_KEY = 'insight.appliedCalendarPatches.v2';
-const DISMISSED_PATCHES_STORAGE_KEY = 'insight.dismissedCalendarPatches.v2';
+const APPLIED_PATCHES_STORAGE_KEY = 'sapient-ai.appliedCalendarPatches.v2';
+const DISMISSED_PATCHES_STORAGE_KEY = 'sapient-ai.dismissedCalendarPatches.v2';
 
 const SchedulePatchContext = createContext<SchedulePatchContextType | undefined>(undefined);
 
@@ -83,7 +83,7 @@ const appliedPatchesEqual = (left: AppliedCalendarPatch[], right: AppliedCalenda
 
 declare global {
   interface Window {
-    __insightLiveDebug__?: string[];
+    __sapientAiLiveDebug__?: string[];
   }
 }
 
@@ -101,11 +101,11 @@ const debugLiveEvents = (...args: unknown[]) => {
     .join(' ');
 
   if (typeof window !== 'undefined') {
-    const next = [...(window.__insightLiveDebug__ ?? []), `${new Date().toISOString()} ${line}`].slice(-40);
-    window.__insightLiveDebug__ = next;
-    window.dispatchEvent(new CustomEvent('insight-live-debug'));
+    const next = [...(window.__sapientAiLiveDebug__ ?? []), `${new Date().toISOString()} ${line}`].slice(-40);
+    window.__sapientAiLiveDebug__ = next;
+    window.dispatchEvent(new CustomEvent('sapient-ai-live-debug'));
   }
-  console.log('[insight/live-events]', ...args);
+  console.log('[sapient-ai/live-events]', ...args);
 };
 
 export function SchedulePatchProvider({ children }: { children: React.ReactNode }) {
@@ -115,7 +115,7 @@ export function SchedulePatchProvider({ children }: { children: React.ReactNode 
   const [toastQueue, setToastQueue] = useState<LiveEventToast[]>([]);
   const [currentToast, setCurrentToast] = useState<LiveEventToast | null>(null);
   const [debugEntries, setDebugEntries] = useState<string[]>(() =>
-    typeof window !== 'undefined' ? window.__insightLiveDebug__ ?? [] : []
+    typeof window !== 'undefined' ? window.__sapientAiLiveDebug__ ?? [] : []
   );
   const seenEventIds = useRef<Set<string>>(new Set());
   const suggestionInFlight = useRef<string | null>(null);
@@ -149,9 +149,9 @@ export function SchedulePatchProvider({ children }: { children: React.ReactNode 
   useEffect(() => {
     if (!DEBUG_LIVE_EVENTS || typeof window === 'undefined') return;
 
-    const sync = () => setDebugEntries([...(window.__insightLiveDebug__ ?? [])]);
-    window.addEventListener('insight-live-debug', sync);
-    return () => window.removeEventListener('insight-live-debug', sync);
+    const sync = () => setDebugEntries([...(window.__sapientAiLiveDebug__ ?? [])]);
+    window.addEventListener('sapient-ai-live-debug', sync);
+    return () => window.removeEventListener('sapient-ai-live-debug', sync);
   }, []);
 
   useEffect(() => {

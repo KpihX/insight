@@ -1,5 +1,5 @@
 {
-  "name": "insight — Action API proxy v1.0",
+  "name": "sapient-ai — Action API proxy v1.0",
   "nodes": [
     {
       "parameters": {"httpMethod": "POST", "path": "dashboard/action", "responseMode": "responseNode", "options": {}},
@@ -13,7 +13,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.INSIGHT_API_URL || 'http://insight-api:8000' }}/dashboard/action",
+        "url": "={{ $env.SAPIENT_API_URL || 'http://sapient-api:8000' }}/dashboard/action",
         "sendBody": true,
         "contentType": "json",
         "specifyBody": "json",
@@ -46,7 +46,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.INSIGHT_API_URL || 'http://insight-api:8000' }}/demo/reset",
+        "url": "={{ $env.SAPIENT_API_URL || 'http://sapient-api:8000' }}/demo/reset",
         "sendBody": false,
         "options": {}
       },

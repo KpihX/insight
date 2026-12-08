@@ -14,11 +14,11 @@ deployment and by `wa-bridge.js`.
 
 | Workflow | Webhook paths | Target |
 | --- | --- | --- |
-| `insight — Read API proxy v1.0` | `GET /webhook/dashboard/brief`, `/feed`, `/event` | FastAPI read API |
-| `insight — Action API proxy v1.0` | `POST /webhook/dashboard/action`, `/demo/reset` | FastAPI action + reset |
-| `insight — Ingestion proxy v1.0` | `POST /webhook/wa-event`, `/email-event` | FastAPI intake |
+| `sapient-ai — Read API proxy v1.0` | `GET /webhook/dashboard/brief`, `/feed`, `/event` | FastAPI read API |
+| `sapient-ai — Action API proxy v1.0` | `POST /webhook/dashboard/action`, `/demo/reset` | FastAPI action + reset |
+| `sapient-ai — Ingestion proxy v1.0` | `POST /webhook/wa-event`, `/email-event` | FastAPI intake |
 
-Every HTTP Request node uses `{{ $env.INSIGHT_API_URL }}`, injected by Compose
+Every HTTP Request node uses `{{ $env.SAPIENT_API_URL }}`, injected by Compose
 as `http://api:8000`. The full pipeline remains:
 
 ```text

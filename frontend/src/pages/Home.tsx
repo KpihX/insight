@@ -271,7 +271,7 @@ export default function Home() {
                             location: nextNotableSchedule.event.location,
                           },
                           sourceEventTitle: nextNotableSchedule.event.title,
-                          sourceSender: 'Insight Assist',
+                          sourceSender: 'Sapient-AI Assist',
                         },
                       }
                     : undefined
@@ -293,7 +293,7 @@ export default function Home() {
               <div className="w-2 h-2 rounded-[2px] shrink-0 bg-brand-red" /> New
             </div>
             <div className="flex items-center gap-[5px] text-[11px] text-text-3">
-              <div className="w-2 h-2 rounded-[2px] shrink-0 bg-[#E7A21A]" /> Insight overlay
+              <div className="w-2 h-2 rounded-[2px] shrink-0 bg-[#E7A21A]" /> Sapient-AI overlay
             </div>
           </div>
 
@@ -326,7 +326,7 @@ export default function Home() {
                             {event.title}
                           </div>
                           <div className="text-[10px] opacity-75">
-                            {event.location || (event.variant === 'overlay' ? 'Insight-generated meeting' : 'TBA')}
+                            {event.location || (event.variant === 'overlay' ? 'Sapient-AI-generated meeting' : 'TBA')}
                           </div>
                         </div>
                       );

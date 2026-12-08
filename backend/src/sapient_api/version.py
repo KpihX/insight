@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import importlib.metadata
 
-_DIST_NAME = "insight-api"
+_DIST_NAME = "sapient-ai"
 
 
 def get_version() -> str:

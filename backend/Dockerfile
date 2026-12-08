@@ -37,8 +37,8 @@ COPY --from=node:22-bookworm-slim /usr/local/bin/node /usr/local/bin/node
 
 ENV PATH="/app/.venv/bin:/usr/local/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
-    INSIGHT_CONFIG_FILE=/app/config.jsonc \
-    INSIGHT_WA_URL=http://localhost:3001 \
+    SAPIENT_CONFIG_FILE=/app/config.jsonc \
+    SAPIENT_WA_URL=http://localhost:3001 \
     WA_AUTH_PATH=/app/wa-state
 
 EXPOSE 8000 3001
@@ -46,4 +46,4 @@ EXPOSE 8000 3001
 # One container, one API process; the bridge is supervised in-process and
 # restarted automatically. Compose also exposes a dedicated wa-bridge service
 # that overrides the command with the same supervised loop.
-CMD ["sh", "-c", "(cd /app/wa && while true; do node bridge.mjs; code=$?; echo \"[wa] bridge exited code=$code, restarting in 2s...\"; sleep 2; done) & exec insight-api"]
+CMD ["sh", "-c", "(cd /app/wa && while true; do node bridge.mjs; code=$?; echo \"[wa] bridge exited code=$code, restarting in 2s...\"; sleep 2; done) & exec sapient-ai"]

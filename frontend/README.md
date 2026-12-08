@@ -1,6 +1,6 @@
-# SapientAI frontend ✨
+# Sapient-AI frontend ✨
 
-This directory contains the visible teacher-facing product surface of `SapientAI`.
+This directory contains the visible teacher-facing product surface of `Sapient-AI`.
 
 It is the interface that reviewers can see, while the n8n-first operational backend lives in:
 
@@ -10,7 +10,7 @@ It is the interface that reviewers can see, while the n8n-first operational back
 This repository now carries the local frontend source directly.
 
 ```text
-frontend/ = the current SapientAI UI source of truth
+frontend/ = the current Sapient-AI UI source of truth
 ```
 
 ## What the frontend is 🌬️
@@ -149,7 +149,7 @@ That is exactly what makes it useful for the hackathon:
 
 ```text
 static teacher timetable
-    + dynamic SapientAI event overlay
+    + dynamic Sapient-AI event overlay
 ```
 
 The injected event comes from `assist.calendar_patch`, not from frontend regex guessing.
@@ -294,7 +294,7 @@ The backend has been shaped around two explicit demo stories:
 Manual run in backend:
 
 ```text
-insight — Ingestion v1.0
+sapient-ai — Ingestion v1.0
 -> Run msg_json_record
 ```
 
@@ -309,7 +309,7 @@ a new standard inbox card appears for staff_1
 Manual run in backend:
 
 ```text
-insight — Ingestion v1.0
+sapient-ai — Ingestion v1.0
 -> Run email_json_record
 ```
 
@@ -366,7 +366,7 @@ as a Docker build arg / Vercel env var in production. The published API paths,
 component tree, styles, copy and user experience are unchanged.
 
 ```bash
-cd insight
+cd sapient-ai
 cp .env.example .env          # set VITE_API_BASE_URL for the target environment
 docker compose up -d --build frontend
 # or locally: cd frontend && npm run dev

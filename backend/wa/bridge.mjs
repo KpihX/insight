@@ -1,5 +1,5 @@
 /**
- * WhatsApp bridge for insight — adapted from the stock-ai bridge pattern.
+ * WhatsApp bridge for sapient-ai — adapted from the stock-ai bridge pattern.
  *
  * Responsibilities (single source of truth = environment / root .env):
  *  - persist Baileys auth state on a mounted volume (useMultiFileAuthState)
@@ -21,9 +21,9 @@ import makeWASocket, {
 } from '@whiskeysockets/baileys';
 import pino from 'pino';
 
-const API_URL = (process.env.INSIGHT_API_URL || 'http://api:8000').replace(/\/$/, '');
+const API_URL = (process.env.SAPIENT_API_URL || 'http://api:8000').replace(/\/$/, '');
 const WEBHOOK =
-  process.env.INSIGHT_WA_WEBHOOK || `${API_URL}${process.env.INSIGHT_WA_WEBHOOK_PATH || '/webhooks/whatsapp'}`;
+  process.env.SAPIENT_WA_WEBHOOK || `${API_URL}${process.env.SAPIENT_WA_WEBHOOK_PATH || '/webhooks/whatsapp'}`;
 const STATE_DIR = resolve(process.env.WA_AUTH_PATH || './wa-auth');
 const PORT = Number(process.env.WA_BRIDGE_PORT || 3001);
 const PHONE = (process.env.WA_PHONE || '').replace(/\D/g, '');
@@ -73,7 +73,7 @@ async function start() {
   sock = makeWASocket({
     version,
     auth: state,
-    browser: ['Insight', 'Chrome', '22.04'],
+    browser: ['Sapient-AI', 'Chrome', '22.04'],
     logger: pino({ level: 'silent' }),
   });
   sock.ev.on('creds.update', saveCreds);

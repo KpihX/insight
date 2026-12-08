@@ -1,14 +1,14 @@
-# insight — Internal Workflow Notes
+# sapient-ai — Internal Workflow Notes
 
 ## Workflow IDs
 
 | Workflow | ID |
 |----------|----|
-| `insight — Ingestion v1.0` | `yBh4AiGZZCMmHTIg` |
-| `insight — Read API v1.0` | `VzhY7mO07ROlNdpn` |
-| `insight — Action API v1.0` | `CKI31nMRYztA59at` |
-| `insight — Demo Seed v1.0` | `YYGMK0Nrstykk4Ok` |
-| `insight — Demo Reset v1.0` | `t1Bk12b6l6zRuLot` |
+| `sapient-ai — Ingestion v1.0` | `yBh4AiGZZCMmHTIg` |
+| `sapient-ai — Read API v1.0` | `VzhY7mO07ROlNdpn` |
+| `sapient-ai — Action API v1.0` | `CKI31nMRYztA59at` |
+| `sapient-ai — Demo Seed v1.0` | `YYGMK0Nrstykk4Ok` |
+| `sapient-ai — Demo Reset v1.0` | `t1Bk12b6l6zRuLot` |
 
 ## Important runtime conventions
 
@@ -16,14 +16,14 @@
 
 These stay manual in hackathon mode:
 
-- `insight — Ingestion v1.0`
-- `insight — Demo Seed v1.0`
-- `insight — Demo Reset v1.0`
+- `sapient-ai — Ingestion v1.0`
+- `sapient-ai — Demo Seed v1.0`
+- `sapient-ai — Demo Reset v1.0`
 
 ### Published workflows
 
-- `insight — Read API v1.0`
-- `insight — Action API v1.0`
+- `sapient-ai — Read API v1.0`
+- `sapient-ai — Action API v1.0`
 
 ## Local source mapping
 

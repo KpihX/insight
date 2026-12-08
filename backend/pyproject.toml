@@ -1,7 +1,7 @@
 [project]
-name = "insight-api"
+name = "sapient-ai"
 version = "1.4.0"
-description = "Production API for the insight school communication orchestrator"
+description = "Production API for the sapient-ai school communication orchestrator"
 readme = "README.md"
 requires-python = ">=3.12"
 
@@ -22,7 +22,7 @@ dev = [
 ]
 
 [project.scripts]
-insight-api = "insight_api.api.main:run"
+sapient-ai = "sapient_api.api.main:run"
 
 [tool.uv]
 package = true
@@ -32,7 +32,7 @@ requires = ["uv_build>=0.10,<0.11"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-module-name = "insight_api"
+module-name = "sapient_api"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

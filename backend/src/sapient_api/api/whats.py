@@ -16,7 +16,7 @@ from .errors import sanitize_error
 
 
 def bridge_url() -> str:
-    return os.environ.get("INSIGHT_WA_URL", "http://localhost:3001").rstrip("/")
+    return os.environ.get("SAPIENT_WA_URL", "http://localhost:3001").rstrip("/")
 
 
 async def send_message(jid: str, text: str) -> dict[str, Any]:

@@ -1,4 +1,4 @@
-# insight — Database Schema
+# sapient-ai — Database Schema
 
 ## Database
 

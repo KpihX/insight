@@ -1,5 +1,5 @@
 {
-  "name": "insight — Ingestion proxy v1.0",
+  "name": "sapient-ai — Ingestion proxy v1.0",
   "nodes": [
     {
       "parameters": {"httpMethod": "POST", "path": "wa-event", "responseMode": "responseNode", "options": {}},
@@ -13,7 +13,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.INSIGHT_API_URL || 'http://insight-api:8000' }}/webhooks/whatsapp",
+        "url": "={{ $env.SAPIENT_API_URL || 'http://sapient-api:8000' }}/webhooks/whatsapp",
         "sendBody": true,
         "contentType": "json",
         "specifyBody": "json",
@@ -46,7 +46,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.INSIGHT_API_URL || 'http://insight-api:8000' }}/webhooks/email",
+        "url": "={{ $env.SAPIENT_API_URL || 'http://sapient-api:8000' }}/webhooks/email",
         "sendBody": true,
         "contentType": "json",
         "specifyBody": "json",

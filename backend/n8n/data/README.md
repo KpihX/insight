@@ -1,4 +1,4 @@
-# insight — Demo Data
+# sapient-ai — Demo Data
 
 ## Raw files
 
@@ -35,7 +35,7 @@ That keeps the school data model coherent for demos and API tests.
 The live demo baseline is defined by:
 
 - these local seed JSON files,
-- plus the inline `school_events_seed` records inside `insight — Demo Seed v1.0`.
+- plus the inline `school_events_seed` records inside `sapient-ai — Demo Seed v1.0`.
 
 The seed workflow is idempotent and uses business keys:
 

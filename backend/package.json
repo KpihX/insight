@@ -1,7 +1,7 @@
 {
-  "name": "insight-backend",
+  "name": "sapient-ai-backend",
   "version": "1.0.0",
-  "description": "n8n-first backend for the insight school communication hub",
+  "description": "n8n-first backend for the sapient-ai school communication hub",
   "type": "module",
   "scripts": {
     "start": "node wa-bridge.js",

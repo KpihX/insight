@@ -2,7 +2,7 @@
 
 Following the stock-ai demo philosophy: a reset always returns the system to a
 known baseline (seed directories + baseline events), never to an empty,
-undefined state. The insight contract keeps the three MongoDB collections and
+undefined state. The sapient-ai contract keeps the three MongoDB collections and
 the idempotent business keys used by the original n8n workflows.
 """
 

@@ -1,4 +1,4 @@
-# INSIGHT PROJECT WORKFLOW CONTEXT
+# SAPIENT-AI PROJECT WORKFLOW CONTEXT
 
 ## RULES
 - **Language:** This file and all technical documentation (AGENT.md, README.md, TODO.md, CHANGELOG.md) MUST always be written and edited in **ENGLISH**, regardless of the language used in the conversation.
@@ -6,7 +6,7 @@
 - **Tool Discipline:**
  NEVER use `sed`, `printf`, `cat`, or shell redirections (`>`, `>>`) for code or file modification. These tools do not provide visual diffs and risk breaking the codebase silently. ALWAYS use structured tools: `write_file` for initial creation and `replace` for fine-grained editing to ensure transparency and control.
 - **Project Scope & Geography:**
-    - `/home/kpihx/` is the **System Root**, not a project. Never create `CHANGELOG.md`, `TODO.md`, or project-specific artifacts here.
+    - `~` is the **System Root**, not a project. Never create `CHANGELOG.md`, `TODO.md`, or project-specific artifacts here.
     - All active projects MUST reside in `~/Work/`.
     - Project-specific protocols (AGENT setup, Symlinks, Changelogs) only apply once a dedicated directory is created in `~/Work/`.
 - **Evolutionary Caution:**
@@ -33,7 +33,7 @@
 
 ## 👤 USER: Identity, Vision & Collaboration Style
 
-## PROJECT: insight — School Communication Hub
+## PROJECT: sapient-ai — School Communication Hub
 
 ### 1. Hackathon Context [CLAUDE]
 - **Event:** HiBrown Hackathon 2026 — Opening Ceremony March 13, 2026
@@ -64,10 +64,10 @@ Communication taxonomy (measured):
 Root cause: NOT "too many apps." Root cause: **no event-driven intelligence layer** — nothing watches operational events and orchestrates the right communication automatically.
 
 Competitive landscape: sdui, SchoolFox, IServ, Eltern-App all exist as channels (better pipes).
-**insight's lane**: the brain above the pipes — event-driven orchestration, gap detection, proactive escalation.
+**sapient-ai's lane**: the brain above the pipes — event-driven orchestration, gap detection, proactive escalation.
 
 #### Focused Angle — Event-Driven Orchestration [CLAUDE]
-insight is NOT a better inbox. It watches **operational events** (absence, deadline, admin notice) and orchestrates the right communication automatically — including detecting when communication FAILED to land and acting on the silence.
+sapient-ai is NOT a better inbox. It watches **operational events** (absence, deadline, admin notice) and orchestrates the right communication automatically — including detecting when communication FAILED to land and acting on the silence.
 
 #### 3 Operational Triggers (MVP scope) [CLAUDE]
 1. **absence_report** — teacher marks student absent → notify parent → if no response in Xh → escalate
@@ -128,11 +128,11 @@ Build an event-driven school communication orchestrator: operational events trig
 - **Folder:** `Hi-Paris_IPAI_Hackathlon` (ID: `[REDACTED]`)
 - **Local GVFS mount:** `[REDACTED: mount via local file manager, never commit the path]`
 - **Contents:**
-  - `insight_json_pipeline_stages/` — 7 JSON fixtures (stages 00–05), mirrors `n8n/fixtures/`
+  - `sapient-ai-json-pipeline-stages/` — 7 JSON fixtures (stages 00–05), mirrors `n8n/fixtures/`
   - `13.03.26_Opening Hackathon Präsi (1).pdf` — hackathon opening deck
 
 #### Drive Folder Contents [CLAUDE]
-`insight_json_pipeline_stages/` on Drive mirrors `n8n/` locally:
+`sapient-ai-json-pipeline-stages/` on Drive mirrors `n8n/` locally:
 - `00_email_trigger_raw.json` → `05_urgent.json` — pipeline stage fixtures
 - `architecture.md` — full pipeline diagram + node inventory (mirrors `n8n/architecture.md`)
 - `schema_db.md` — MongoDB schema + indexes + query examples (mirrors `n8n/schema_db.md`)
@@ -149,7 +149,7 @@ Build an event-driven school communication orchestrator: operational events trig
 
 **How to sync** (run from project root):
 ```bash
-DEST="[REDACTED]/insight_json_pipeline_stages"
+DEST="[REDACTED]/sapient-ai-json-pipeline-stages"
 # fixtures
 for f in n8n/fixtures/*.json; do gio copy "$f" "$DEST/$(basename $f)"; done
 # docs
@@ -262,7 +262,7 @@ gio copy n8n/schema_db.md "$DEST/schema_db.md"
     - `~/.zshenv` MUST source `~/.kshrc` to guarantee that all Zsh instances (interactive, login, or one-shot scripts) inherit the same environment and secrets.
     - `~/.zprofile` MUST also source `~/.kshrc` to ensure that **login shells** (used by some automated tools and MCPs) correctly load all environment variables and tokens.
     - **Rationale:** Putting Bash-style PS1 (`\[\033[...\]`, `\u`, `\h`) in `.kshrc` causes literal output in Zsh on `source ~/.kshrc` because Zsh does not interpret Bash prompt escape sequences. [CLAUDE]
-- **Package Management:** Strictly `uv` (`/home/kpihx/.local/bin/uv`).
+- **Package Management:** Strictly `uv` (`$HOME/.local/bin/uv`).
     - **CLIs/Tools:** `uv tool install <package>`. **NO PIPX.**
     - **Scripts/On-the-fly:** `uv run --with <lib> script.py`. **NO PIP GLOBAL.**
     - **Projects:** `uv init --package`, `uv add`.
@@ -343,7 +343,7 @@ All MCP servers share the same daemon pattern: `server.py` (tool definitions) + 
 
 **Agent integration note:** When registering `ticktick-mcp` in an agent's MCP config, always wrap the binary with a login shell to ensure secrets from `~/.kshrc` are available:
 ```json
-{ "command": "zsh", "args": ["-l", "-c", "/home/kpihx/.local/bin/ticktick-mcp serve"] }
+{ "command": "zsh", "args": ["-l", "-c", "$HOME/.local/bin/ticktick-mcp serve"] }
 ```
 
 **Critical TickTick API gotchas (V1/V2):**
