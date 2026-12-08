@@ -44,7 +44,7 @@ services:
       MONGODB_URI: mongodb://mongo:27017
       MONGODB_DATABASE: ${MONGODB_DATABASE:-nextgen}
       INSIGHT_CONFIG_FILE: /app/config.jsonc
-      INSIGHT_WA_URL: http://localhost:3001
+      INSIGHT_WA_URL: http://wa-bridge:3001
       INSIGHT_AUTO_SEED: ${INSIGHT_AUTO_SEED:-true}
       NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
       NVIDIA_BASE_URL: ${NVIDIA_BASE_URL:-https://integrate.api.nvidia.com/v1}
@@ -111,46 +111,6 @@ services:
     networks:
       - insight
 
-  n8n:
-    image: docker.n8n.io/n8nio/n8n:latest
-    container_name: insight-n8n
-    restart: unless-stopped
-    env_file:
-      - path: .env
-        required: false
-    environment:
-      N8N_HOST: ${INSIGHT_N8N_HOST:-localhost}
-      N8N_PORT: "5678"
-      N8N_PROTOCOL: ${INSIGHT_N8N_PROTOCOL:-http}
-      N8N_EDITOR_BASE_URL: ${INSIGHT_N8N_BASE_URL:-http://localhost:5678}
-      WEBHOOK_URL: ${WEBHOOK_URL:-http://localhost:5678}
-      N8N_SECURE_COOKIE: "false"
-      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
-      N8N_DIAGNOSTICS_ENABLED: "false"
-      INSIGHT_API_URL: http://api:8000
-    entrypoint: ["/bin/sh", "-c"]
-    command: >-
-      n8n import:workflow --input=/import/workflows --separate || true; exec n8n start
-    volumes:
-      - n8n_data:/home/node/.n8n
-      - ./backend/n8n/workflows/import:/import/workflows:ro
-    depends_on:
-      mongo:
-        condition: service_healthy
-      api:
-        condition: service_healthy
-    labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=proxy"
-      - "traefik.http.routers.insight-n8n.rule=Host(`${INSIGHT_N8N_PUBLIC_HOST:-insight-n8n.localhost}`)"
-      - "traefik.http.routers.insight-n8n.entrypoints=websecure"
-      - "traefik.http.routers.insight-n8n.tls=true"
-      - "traefik.http.routers.insight-n8n.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-myresolver}"
-      - "traefik.http.services.insight-n8n.loadbalancer.server.port=5678"
-    networks:
-      - proxy
-      - insight
-
   frontend:
     build:
       context: ./frontend
@@ -181,7 +141,6 @@ services:
 volumes:
   mongo_data:
   qdrant_data:
-  n8n_data:
   wa_session:
 
 networks:

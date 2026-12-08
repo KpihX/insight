@@ -13,7 +13,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.INSIGHT_API_URL }}/webhooks/whatsapp",
+        "url": "={{ $env.INSIGHT_API_URL || 'http://insight-api:8000' }}/webhooks/whatsapp",
         "sendBody": true,
         "contentType": "json",
         "specifyBody": "json",
@@ -46,7 +46,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.INSIGHT_API_URL }}/webhooks/email",
+        "url": "={{ $env.INSIGHT_API_URL || 'http://insight-api:8000' }}/webhooks/email",
         "sendBody": true,
         "contentType": "json",
         "specifyBody": "json",

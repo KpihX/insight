@@ -13,7 +13,7 @@
     {
       "parameters": {
         "method": "GET",
-        "url": "={{ $env.INSIGHT_API_URL }}/dashboard/brief",
+        "url": "={{ $env.INSIGHT_API_URL || 'http://insight-api:8000' }}/dashboard/brief",
         "sendQuery": true,
         "queryParameters": {"parameters": [
           {"name": "role", "value": "={{ $json.query.role }}"},
@@ -47,7 +47,7 @@
     {
       "parameters": {
         "method": "GET",
-        "url": "={{ $env.INSIGHT_API_URL }}/dashboard/feed",
+        "url": "={{ $env.INSIGHT_API_URL || 'http://insight-api:8000' }}/dashboard/feed",
         "sendQuery": true,
         "queryParameters": {"parameters": [
           {"name": "role", "value": "={{ $json.query.role }}"},
@@ -84,7 +84,7 @@
     {
       "parameters": {
         "method": "GET",
-        "url": "={{ $env.INSIGHT_API_URL }}/dashboard/event",
+        "url": "={{ $env.INSIGHT_API_URL || 'http://insight-api:8000' }}/dashboard/event",
         "sendQuery": true,
         "queryParameters": {"parameters": [
           {"name": "id", "value": "={{ $json.query.id }}"}

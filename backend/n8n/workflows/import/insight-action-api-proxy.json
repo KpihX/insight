@@ -13,7 +13,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.INSIGHT_API_URL }}/dashboard/action",
+        "url": "={{ $env.INSIGHT_API_URL || 'http://insight-api:8000' }}/dashboard/action",
         "sendBody": true,
         "contentType": "json",
         "specifyBody": "json",
@@ -46,7 +46,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.INSIGHT_API_URL }}/demo/reset",
+        "url": "={{ $env.INSIGHT_API_URL || 'http://insight-api:8000' }}/demo/reset",
         "sendBody": false,
         "options": {}
       },

@@ -12,7 +12,7 @@ deploy_homelab:
   only:
     - main
   script:
-    - echo "Deploying insight backend stack to homelab..."
+    - echo "Deploying insight stack to homelab..."
     - echo "NVIDIA_API_KEY=$NVIDIA_API_KEY" > .env
     - echo "NVIDIA_BASE_URL=${NVIDIA_BASE_URL:-https://integrate.api.nvidia.com/v1}" >> .env
     - echo "NVIDIA_MODEL=${NVIDIA_MODEL:-nvidia/nemotron-nano-9b-v2}" >> .env
@@ -26,14 +26,14 @@ deploy_homelab:
     - echo "SMTP_FROM=$SMTP_FROM" >> .env
     - echo "WA_PHONE=$WA_PHONE" >> .env
     - echo "INSIGHT_API_HOST=$INSIGHT_API_HOST" >> .env
+    - echo "INSIGHT_API_HOST_FALLBACK=${INSIGHT_API_HOST_FALLBACK:-insight-api.homelab}" >> .env
     - echo "INSIGHT_FRONTEND_HOST=$INSIGHT_FRONTEND_HOST" >> .env
-    - echo "INSIGHT_N8N_PUBLIC_HOST=$INSIGHT_N8N_PUBLIC_HOST" >> .env
     - echo "TRAEFIK_CERT_RESOLVER=${TRAEFIK_CERT_RESOLVER:-myresolver}" >> .env
     - echo "VITE_API_BASE_URL=$VITE_API_BASE_URL" >> .env
     - docker builder prune -af --filter "until=1h" || true
-    - docker compose config -q
-    - docker compose down --remove-orphans || true
-    - docker compose up -d --build --remove-orphans
+    - docker compose -p insight config -q
+    - docker compose -p insight down --remove-orphans || true
+    - docker compose -p insight up -d --build --remove-orphans
     - |
       for attempt in $(seq 1 90); do
         status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}starting{{end}}' insight-api 2>/dev/null || true)"
@@ -47,5 +47,27 @@ deploy_homelab:
         exit 1
       fi
     - docker exec insight-api curl -fsS http://127.0.0.1:8000/health
+    - |
+      if [ -n "${N8N_CONTAINER_NAME:-}" ] && docker ps --format '{{.Names}}' | grep -qx "$N8N_CONTAINER_NAME"; then
+        if [ -n "${N8N_COMPOSE_DIR:-}" ] && [ -n "${N8N_LEGACY_WEBHOOK_HOST:-}" ] && [ -n "${N8N_PUBLIC_HOST:-}" ] && [ -d "$N8N_COMPOSE_DIR" ]; then
+          echo "Aligning n8n webhook host in $N8N_COMPOSE_DIR ($N8N_LEGACY_WEBHOOK_HOST -> $N8N_PUBLIC_HOST)..."
+          CHANGED=0
+          for f in "$N8N_COMPOSE_DIR/docker-compose.yml" "$N8N_COMPOSE_DIR/compose.yaml" "$N8N_COMPOSE_DIR/.env"; do
+            if [ -f "$f" ] && grep -q "$N8N_LEGACY_WEBHOOK_HOST" "$f"; then
+              cp "$f" "/var/tmp/$(basename "$f").n8n.bak"
+              sed -i "s/${N8N_LEGACY_WEBHOOK_HOST}/${N8N_PUBLIC_HOST}/g" "$f"
+              CHANGED=1
+            fi
+          done
+          if [ "$CHANGED" = "1" ]; then
+            (cd "$N8N_COMPOSE_DIR" && docker compose up -d --force-recreate)
+            sleep 5
+          fi
+        fi
+        echo "Syncing insight workflows into shared n8n container ($N8N_CONTAINER_NAME)..."
+        docker exec "$N8N_CONTAINER_NAME" sh -c 'rm -rf /tmp/insight-workflows && mkdir -p /tmp/insight-workflows'
+        docker cp backend/n8n/workflows/import/. "$N8N_CONTAINER_NAME:/tmp/insight-workflows/"
+        docker exec "$N8N_CONTAINER_NAME" n8n import:workflow --input=/tmp/insight-workflows --separate || true
+      fi
     - docker logs --tail 25 insight-api
     - docker image prune -f || true
