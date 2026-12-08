@@ -14,6 +14,6 @@ export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000';
 export const DEFAULT_DASHBOARD_ROLE = import.meta.env.VITE_DASHBOARD_ROLE ?? 'teacher';
 export const DEFAULT_DASHBOARD_STAFF_ID = import.meta.env.VITE_DASHBOARD_STAFF_ID ?? 'staff_1';
-export const REFRESH_INTERVAL_MS = parseNumber(import.meta.env.VITE_REFRESH_INTERVAL_MS, 15000);
+export const REFRESH_INTERVAL_MS = parseNumber(import.meta.env.VITE_REFRESH_INTERVAL_MS, 4000);
 export const DEMO_CALENDAR_WEEK_START =
   import.meta.env.VITE_DEMO_CALENDAR_WEEK_START ?? '2026-03-16';

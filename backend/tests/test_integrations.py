@@ -183,6 +183,25 @@ def test_google_calendar_and_event_routes(auth_headers, monkeypatch):
         assert client.get("/api/me/google/status", headers=alice).json()["connected"] is False
 
 
+def test_google_calendar_delete_route(auth_headers, monkeypatch):
+    seen: list[str] = []
+
+    async def fake_delete(user: dict[str, object], event_id: str) -> dict[str, object]:
+        seen.append(event_id)
+        return {"success": True, "deleted": True, "event_id": event_id}
+
+    monkeypatch.setattr(google, "delete_calendar_event", fake_delete)
+    with TestClient(app) as client:
+        admin = auth_headers(client)
+        alice = _member(client, admin, "alice")
+        response = client.delete(
+            "/api/me/google/calendar/events/event-123", headers=alice
+        )
+        assert response.status_code == 200
+        assert response.json() == {"success": True, "deleted": True, "event_id": "event-123"}
+        assert seen == ["event-123"]
+
+
 def test_fernet_key_is_derived_from_jwt_secret(monkeypatch):
     monkeypatch.setenv("JWT_SECRET", "test-secret-one-long-enough-for-hmac-sha256")
     encrypted = google.encrypt_tokens({"access_token": "sensitive"})

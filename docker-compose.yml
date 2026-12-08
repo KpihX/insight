@@ -44,6 +44,7 @@ services:
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
       SAPIENT_FRONTEND_URL: ${SAPIENT_FRONTEND_URL:-}
       SAPIENT_N8N_EMAIL_WEBHOOK: ${SAPIENT_N8N_EMAIL_WEBHOOK:-http://n8n:5678/webhook/email-event}
+      GMAIL_POLL_SECONDS: ${GMAIL_POLL_SECONDS:-12}
       NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
       NVIDIA_BASE_URL: ${NVIDIA_BASE_URL:-https://integrate.api.nvidia.com/v1}
       NVIDIA_MODEL: ${NVIDIA_MODEL:-nvidia/nemotron-nano-9b-v2}
@@ -123,7 +124,7 @@ services:
         VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
         VITE_DASHBOARD_ROLE: ${VITE_DASHBOARD_ROLE:-teacher}
         VITE_DASHBOARD_STAFF_ID: ${VITE_DASHBOARD_STAFF_ID:-staff_1}
-        VITE_REFRESH_INTERVAL_MS: ${VITE_REFRESH_INTERVAL_MS:-15000}
+        VITE_REFRESH_INTERVAL_MS: ${VITE_REFRESH_INTERVAL_MS:-4000}
         VITE_DEMO_CALENDAR_WEEK_START: ${VITE_DEMO_CALENDAR_WEEK_START:-2026-03-16}
     container_name: sapient-frontend
     restart: unless-stopped

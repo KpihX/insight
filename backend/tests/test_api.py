@@ -20,9 +20,22 @@ def test_brief_matches_published_contract(auth_headers):
     with TestClient(app) as client:
         headers = auth_headers(client)
         body = client.get("/dashboard/brief?role=teacher&staff_id=staff_1", headers=headers).json()
-        assert body["greeting"] == "Good morning, Sarah Lee."
+        assert body["greeting"] == "Good morning, admin."
         assert set(body["stats"]) == {"urgent", "important", "deadlines"}
         assert isinstance(body["focus"], list)
+
+
+def test_brief_greets_authenticated_user_by_profile_name(auth_headers):
+    with TestClient(app) as client:
+        headers = auth_headers(client)
+        updated = client.patch(
+            "/api/me/profile",
+            json={"first_name": "Ivann", "last_name": "Kamdem"},
+            headers=headers,
+        )
+        assert updated.status_code == 200
+        body = client.get("/dashboard/brief", headers=headers).json()
+        assert body["greeting"] == "Good morning, Ivann Kamdem."
 
 
 def test_feed_filters_and_hides_archived(auth_headers):

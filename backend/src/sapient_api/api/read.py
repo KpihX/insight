@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from .ingest import calendar_patch_from_text
+from .ingest import resolve_calendar_patch
 
 _STATUS_RANK = {"archived": 3, "handled": 2, "new": 1}
 
@@ -75,6 +75,7 @@ def build_brief(
     staff: list[dict[str, Any]],
     role: str | None,
     staff_id: str | None,
+    user: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     relevant = _visible(events, staff_id)
     active = [e for e in relevant if str(e.get("status") or "new") == "new"]
@@ -94,8 +95,16 @@ def build_brief(
     if important > urgent:
         extra = important - urgent
         focus.append(f"{extra} additional important item{'s' if extra > 1 else ''} should stay visible today.")
-    person = next((s for s in staff if s.get("staff_id") == staff_id), None)
-    name = person.get("name") if person else ("Admin" if role == "admin" else None)
+    if user is not None:
+        full_name = (
+            f"{str(user.get('first_name') or '').strip()} "
+            f"{str(user.get('last_name') or '').strip()}"
+        ).strip()
+        name = full_name or str(user.get("login") or "").strip() or "Admin"
+    else:
+        # Legacy callers without an authenticated account keep the staff label.
+        person = next((s for s in staff if s.get("staff_id") == staff_id), None)
+        name = person.get("name") if person else ("Admin" if role == "admin" else None)
     reference = max((e.get("timestamp") for e in relevant), default=None)
     try:
         moment = datetime.fromisoformat(str(reference).replace("Z", "+00:00"))
@@ -129,10 +138,10 @@ def build_feed(
     items: list[dict[str, Any]] = []
     for event in relevant[: max(1, min(limit, 200))]:
         stored = (event.get("assist") or {}).get("calendar_patch") or {}
-        patch = (
-            stored
-            if stored.get("should_render") is True
-            else calendar_patch_from_text(f"{event.get('subject') or ''}\n{event.get('content') or ''}")
+        patch = resolve_calendar_patch(
+            stored,
+            f"{event.get('subject') or ''}\n{event.get('content') or ''}",
+            event.get("timestamp"),
         )
         sender_group = event.get("sender_group")
         sender_label = (
@@ -163,10 +172,10 @@ def build_feed(
 
 def build_detail(event: dict[str, Any]) -> dict[str, Any]:
     stored = (event.get("assist") or {}).get("calendar_patch") or {}
-    patch = (
-        stored
-        if stored.get("should_render") is True
-        else calendar_patch_from_text(f"{event.get('subject') or ''}\n{event.get('content') or ''}")
+    patch = resolve_calendar_patch(
+        stored,
+        f"{event.get('subject') or ''}\n{event.get('content') or ''}",
+        event.get("timestamp"),
     )
     status = event.get("status") or "new"
     return {

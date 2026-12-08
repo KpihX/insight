@@ -11,7 +11,7 @@ from __future__ import annotations
 import os
 import re
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -22,19 +22,71 @@ _MONTHS = {
     "january": "01", "february": "02", "march": "03", "april": "04",
     "may": "05", "june": "06", "july": "07", "august": "08",
     "september": "09", "october": "10", "november": "11", "december": "12",
+    # French month names (accented and ASCII forms) for live FR messages.
+    "janvier": "01", "février": "02", "fevrier": "02", "mars": "03",
+    "avril": "04", "mai": "05", "juin": "06", "juillet": "07",
+    "août": "08", "aout": "08", "septembre": "09", "octobre": "10",
+    "novembre": "11", "décembre": "12", "decembre": "12",
 }
+_WEEKDAYS = {
+    "monday": 0, "lundi": 0, "tuesday": 1, "mardi": 1,
+    "wednesday": 2, "mercredi": 2, "thursday": 3, "jeudi": 3,
+    "friday": 4, "vendredi": 4, "saturday": 5, "samedi": 5,
+    "sunday": 6, "dimanche": 6,
+}
+_MONTH_NAMES = "|".join(sorted(_MONTHS, key=len, reverse=True))
+_WEEKDAY_NAMES = "|".join(sorted(_WEEKDAYS, key=len, reverse=True))
 _TIME_24H = re.compile(r"^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)$", re.IGNORECASE)
-_DATE = re.compile(
-    r"\b(January|February|March|April|May|June|July|August|September|"
-    r"October|November|December)\s+(\d{1,2}),\s*(\d{4})\b",
+_TIME_TOKEN = re.compile(
+    r"(?<!\d)(?:(?P<ampm>\d{1,2})(?::(?P<ampm_min>\d{2}))?\s*(?P<period>[ap]\.?m\.?)"
+    r"|(?P<hour24>\d{1,2})\s*[:hH]\s*(?P<min24>\d{2})"
+    r"|(?P<hour_h>\d{1,2})\s*[hH])(?!\d)",
     re.IGNORECASE,
 )
-_RANGE = re.compile(
-    r"\bfrom\s+(\d{1,2}(?::\d{2})?\s*(?:AM|PM))\s+to\s+"
-    r"(\d{1,2}(?::\d{2})?\s*(?:AM|PM))\b",
+_RANGE_CONNECTOR = re.compile(
+    r"^\s*(?:to|à|a|au|jusqu'?à|until|through|[-–—])\s*$", re.IGNORECASE
+)
+_DATE_MONTH_FIRST = re.compile(
+    rf"\b(?:(?P<wd1>{_WEEKDAY_NAMES})\s*,?\s+)?(?P<month1>{_MONTH_NAMES})\s+"
+    rf"(?P<day1>\d{{1,2}})(?:,?\s+(?P<year1>\d{{4}}))?\b",
     re.IGNORECASE,
 )
-_AT = re.compile(r"\bat\s+(\d{1,2}(?::\d{2})?\s*(?:AM|PM))\b", re.IGNORECASE)
+_DATE_DAY_FIRST = re.compile(
+    rf"\b(?:(?P<wd2>{_WEEKDAY_NAMES})\s*,?\s+)?(?P<day2>\d{{1,2}})\s+"
+    rf"(?P<month2>{_MONTH_NAMES})(?:\s+(?P<year2>\d{{4}}))?\b",
+    re.IGNORECASE,
+)
+_DATE_ISO = re.compile(r"\b(?P<iso_year>\d{4})-(?P<iso_month>\d{2})-(?P<iso_day>\d{2})\b")
+_DATE_WEEKDAY = re.compile(rf"\b(?P<weekday>{_WEEKDAY_NAMES})\b", re.IGNORECASE)
+_DATE_RELATIVE = re.compile(
+    r"\b(?P<relative>day after tomorrow|après-demain|apres-demain|aujourd'?hui|"
+    r"tomorrow|demain|tonight|ce soir|today)\b",
+    re.IGNORECASE,
+)
+_SCHEDULE_SIGNAL = re.compile(
+    r"\b(meetings?|rendez[- ]?vous|rdv|réunions?|reunions?|sync(?:s|ing)?|"
+    r"reviews?|calls?|classes?|exams?|examen|appointments?|entretiens?|cours|"
+    r"démo|demo|point|appel|lessons?|le[çc]on|s[ée]ances?|conf[ée]rences?|"
+    r"workshops?|seminars?|interviews?|timetables?|schedules?|planning|"
+    r"emploi du temps|briefings?)\b",
+    re.IGNORECASE,
+)
+_CHANGE_SIGNAL = re.compile(
+    r"\b(changes?|changed|reschedul\w*|postpon\w*|cancel\w*|moved?|"
+    r"switch\w*|replac\w*|updat\w*|shift\w*|report\w*|d[ée]cal\w*|"
+    r"annul\w*|modifi\w*|remplac\w*|changement|horaires?|timetables?)\b",
+    re.IGNORECASE,
+)
+_LOCATION_LABEL = re.compile(
+    r"\b(Google Meet|Microsoft Teams|Zoom|Teams|Meet|Skype|"
+    r"Amphithéâtre|Amphitheatre|Amphi|Salle|Room|Lab|Library|Hall|Office|Online)\b",
+    re.IGNORECASE,
+)
+_ROOM_CODE = re.compile(r"^\s+([A-Z0-9][A-Z0-9#-]*)")
+_GENERIC_LOCATIONS = {
+    "amphi", "amphithéâtre", "amphitheatre", "hall", "lab",
+    "library", "office", "room", "salle",
+}
 
 
 def _norm(value: Any) -> str:
@@ -225,29 +277,223 @@ def to_24h(raw: str | None) -> str | None:
     return f"{hour:02d}:{minute}"
 
 
-def calendar_patch_from_text(text: str) -> dict[str, Any]:
-    haystack = str(text or "")
-    if not re.search(r"\b(meeting|reunion|appointment)\b", haystack, re.IGNORECASE):
+def _reference_date(reference: Any = None) -> date:
+    """Resolve relative words against the event timestamp, not wall-clock now."""
+    moment: datetime | None = None
+    if isinstance(reference, datetime):
+        moment = reference
+    elif isinstance(reference, date):
+        moment = datetime(reference.year, reference.month, reference.day, tzinfo=UTC)
+    else:
+        text = str(reference or "").strip()
+        if text:
+            try:
+                moment = datetime.fromisoformat(text.replace("Z", "+00:00"))
+            except ValueError:
+                moment = None
+        if moment is None:
+            moment = datetime.now(UTC)
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=UTC)
+    try:
+        return moment.astimezone(
+            ZoneInfo(os.environ.get("SAPIENT_TIMEZONE", "Europe/Paris"))
+        ).date()
+    except Exception:  # noqa: BLE001 - an unknown timezone must not drop an event
+        return moment.date()
+
+
+def _time_value(match: re.Match[str]) -> str | None:
+    period = match.group("period")
+    if period:
+        hour = int(match.group("ampm"))
+        minute = int(match.group("ampm_min") or 0)
+        period = period.replace(".", "").upper()
+        if period == "AM" and hour == 12:
+            hour = 0
+        elif period == "PM" and hour != 12:
+            hour += 12
+    else:
+        hour = int(match.group("hour24") or match.group("hour_h") or "0")
+        minute = int(match.group("min24") or 0)
+    if hour > 23 or minute > 59:
+        return None
+    return f"{hour:02d}:{minute:02d}"
+
+
+def _times(haystack: str) -> list[tuple[re.Match[str], str]]:
+    found: list[tuple[re.Match[str], str]] = []
+    for match in _TIME_TOKEN.finditer(haystack):
+        value = _time_value(match)
+        if value:
+            found.append((match, value))
+    return found
+
+
+def _plus_hour(value: str) -> str:
+    hour, minute = (int(part) for part in value.split(":"))
+    total = (hour * 60 + minute + 60) % (24 * 60)
+    return f"{total // 60:02d}:{total % 60:02d}"
+
+
+def _is_range(first: re.Match[str], second: re.Match[str], haystack: str) -> bool:
+    between = haystack[first.end() : second.start()]
+    return len(between) <= 24 and bool(_RANGE_CONNECTOR.match(between))
+
+
+def _find_date(haystack: str, reference: date) -> tuple[str | None, bool]:
+    """Return (YYYY-MM-DD, weekday_was_explicit) from EN or FR text."""
+    for pattern, day_key, month_key, year_key, weekday_key in (
+        (_DATE_MONTH_FIRST, "day1", "month1", "year1", "wd1"),
+        (_DATE_DAY_FIRST, "day2", "month2", "year2", "wd2"),
+    ):
+        match = pattern.search(haystack)
+        if not match:
+            continue
+        month = _MONTHS.get(match.group(month_key).lower())
+        if not month:
+            continue
+        day = int(match.group(day_key))
+        year = int(match.group(year_key)) if match.group(year_key) else reference.year
+        try:
+            resolved = date(year, int(month), day)
+        except ValueError:
+            continue
+        return resolved.isoformat(), bool(match.group(weekday_key))
+    match = _DATE_ISO.search(haystack)
+    if match:
+        try:
+            return (
+                date(
+                    int(match.group("iso_year")),
+                    int(match.group("iso_month")),
+                    int(match.group("iso_day")),
+                ).isoformat(),
+                False,
+            )
+        except ValueError:
+            pass
+    match = _DATE_RELATIVE.search(haystack)
+    if match:
+        word = str(match.group("relative")).lower()
+        offset = 0
+        if word.startswith("tomorrow") or word == "demain":
+            offset = 1
+        elif word.startswith("apr"):
+            offset = 2
+        return (reference + timedelta(days=offset)).isoformat(), False
+    match = _DATE_WEEKDAY.search(haystack)
+    if match:
+        target = _WEEKDAYS[str(match.group("weekday")).lower()]
+        return (reference + timedelta(days=(target - reference.weekday()) % 7)).isoformat(), True
+    return None, False
+
+
+def _find_location(haystack: str) -> str | None:
+    """Extract a room label or platform (Room B204, Salle A101, Zoom, ...)."""
+    for match in _LOCATION_LABEL.finditer(haystack):
+        label = match.group(1)
+        code = _ROOM_CODE.match(haystack[match.end() :])
+        suffix = f" {code.group(1)}" if code else ""
+        generic = label.lower() in _GENERIC_LOCATIONS
+        if generic and not suffix:
+            preceding = haystack[max(0, match.start() - 14) : match.start()].lower()
+            if not label[:1].isupper() or not re.search(
+                r"\b(?:in|at|en|dans|au|à|the)\s*$", preceding
+            ):
+                continue
+        return f"{label}{suffix}"
+    return None
+
+
+def calendar_patch_from_text(text: str, reference: Any = None) -> dict[str, Any]:
+    """Deterministic EN/FR calendar extraction used as the model safety net.
+
+    A model can omit ``assist.calendar_patch`` or set ``should_render=false`` on
+    a perfectly clear scheduling message. This parser keeps the live WhatsApp,
+    Gmail and n8n flows demo-ready by recovering the patch from the message
+    itself, including relative dates resolved against the event timestamp.
+    """
+    haystack = str(text or "").strip()
+    if not haystack:
         return {"should_render": False}
-    date_match = _DATE.search(haystack)
-    if not date_match:
+    found_date, weekday_explicit = _find_date(haystack, _reference_date(reference))
+    times = _times(haystack)
+    if not found_date or not times:
         return {"should_render": False}
-    range_match = _RANGE.search(haystack)
-    at_match = _AT.search(haystack)
-    start = to_24h(range_match.group(1) if range_match else (at_match.group(1) if at_match else None))
-    if not date_match or not start:
+    location = _find_location(haystack)
+    explicit_range = len(times) > 1 and _is_range(times[0][0], times[1][0], haystack)
+    if not (
+        _SCHEDULE_SIGNAL.search(haystack)
+        or location
+        or weekday_explicit
+        or explicit_range
+    ):
         return {"should_render": False}
-    month = _MONTHS.get(date_match.group(1).lower())
-    if not month:
+    start = times[0][1]
+    patch: dict[str, Any] = {
+        "should_render": True,
+        "patch_type": "schedule_change" if _CHANGE_SIGNAL.search(haystack) else "meeting",
+        "date": found_date,
+        "start_time": start,
+        "end_time": times[1][1] if explicit_range else _plus_hour(start),
+        "title": haystack.split("\n")[0].strip()[:160] or "Meeting",
+    }
+    if location:
+        patch["location"] = location
+    return patch
+
+
+def _coerce_time(value: Any) -> str | None:
+    text = str(value or "").strip()
+    if not text:
+        return None
+    converted = to_24h(text)
+    if converted:
+        return converted
+    match = _TIME_TOKEN.fullmatch(text)
+    return _time_value(match) if match else None
+
+
+def _coerce_date(value: Any, reference: Any = None) -> str | None:
+    text = str(value or "").strip()
+    if not text:
+        return None
+    if _DATE_ISO.fullmatch(text):
+        return text
+    found, _ = _find_date(text, _reference_date(reference))
+    return found
+
+
+def resolve_calendar_patch(
+    base: dict[str, Any] | None,
+    text: str,
+    reference: Any = None,
+) -> dict[str, Any]:
+    """Validate and complete a model patch with deterministic extraction.
+
+    Model values win when valid, but a missing/invalid/should_render=false patch
+    on a clear scheduling message is replaced by the deterministic result.
+    """
+    fallback = calendar_patch_from_text(text, reference)
+    usable = isinstance(base, dict) and base.get("should_render") is True
+    source: dict[str, Any] = dict(base) if usable else dict(fallback)
+    date_value = _coerce_date(source.get("date"), reference) or _coerce_date(
+        fallback.get("date"), reference
+    )
+    start = _coerce_time(source.get("start_time")) or _coerce_time(fallback.get("start_time"))
+    if not date_value or not start:
         return {"should_render": False}
-    end = to_24h(range_match.group(2)) if range_match else None
+    end = _coerce_time(source.get("end_time")) or _coerce_time(fallback.get("end_time"))
+    patch_type = str(source.get("patch_type") or "meeting").lower()
     return {
         "should_render": True,
-        "patch_type": "meeting",
-        "date": f"{date_match.group(3)}-{month}-{int(date_match.group(2)):02d}",
+        "patch_type": "schedule_change" if patch_type == "schedule_change" else "meeting",
+        "date": date_value,
         "start_time": start,
-        "end_time": end,
-        "title": haystack.strip().split("\n")[0][:160] or "Meeting",
+        "end_time": end or _plus_hour(start),
+        "title": str(source.get("title") or fallback.get("title") or "Meeting").strip()[:160],
+        "location": str(source.get("location") or fallback.get("location") or "").strip(),
     }
 
 
@@ -280,15 +526,15 @@ def finalize(
 
     assist = classification.get("assist") or {}
     patch = assist.get("calendar_patch") if isinstance(assist, dict) else None
-    if not isinstance(patch, dict) or patch.get("should_render") is not True:
-        patch = calendar_patch_from_text(text)
+    resolved = resolve_calendar_patch(patch, text, enriched.get("timestamp"))
     patch = {
-        "should_render": bool(patch.get("should_render")),
-        "patch_type": patch.get("patch_type") or "meeting",
-        "date": patch.get("date"),
-        "start_time": patch.get("start_time"),
-        "end_time": patch.get("end_time"),
-        "title": patch.get("title") or enriched.get("subject") or "Meeting",
+        "should_render": bool(resolved.get("should_render")),
+        "patch_type": resolved.get("patch_type") or "meeting",
+        "date": resolved.get("date"),
+        "start_time": resolved.get("start_time"),
+        "end_time": resolved.get("end_time"),
+        "title": resolved.get("title") or enriched.get("subject") or "Meeting",
+        "location": resolved.get("location") or "",
     }
 
     classified = dict(enriched)

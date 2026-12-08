@@ -173,8 +173,9 @@ async def dashboard_brief(
     staff_id: str = Query(default="staff_1"),
     login: str = Depends(current_login),
 ) -> dict[str, Any]:
+    user = await users.get_user(login)
     events, staff = await _all_events(login), await _all_staff()
-    return read.build_brief(events, staff, role, staff_id)
+    return read.build_brief(events, staff, role, staff_id, user)
 
 
 @app.get("/dashboard/feed")
@@ -304,3 +305,17 @@ async def admin_reset(
 async def demo_seed(login: str = Depends(current_login)) -> DemoResponse:
     counts = await demo.seed(login)
     return DemoResponse(success=True, action="seed", **counts)
+
+
+@app.delete("/api/me/google/calendar/events/{event_id}")
+async def delete_google_calendar_event(
+    event_id: str, login: str = Depends(current_login)
+) -> dict[str, Any]:
+    """Delete one of the authenticated user's Google Calendar test events."""
+    user = await users.get_user(login)
+    if user is None:
+        raise HTTPException(status_code=401, detail="User not found")
+    try:
+        return await google.delete_calendar_event(user, event_id)
+    except Exception as exc:  # noqa: BLE001 - boundary: never leak tokens
+        raise HTTPException(status_code=502, detail=sanitize_error(exc)) from exc

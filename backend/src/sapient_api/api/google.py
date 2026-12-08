@@ -15,7 +15,7 @@ import secrets
 from datetime import UTC, datetime, timedelta
 from email.utils import parseaddr
 from typing import Any
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -67,6 +67,19 @@ def configured() -> bool:
 
 def timezone_name() -> str:
     return os.environ.get("SAPIENT_TIMEZONE") or "Europe/Paris"
+
+
+def poll_interval_seconds() -> int:
+    """Gmail polling cadence for live demos (12s by default, tunable)."""
+    raw = (
+        os.environ.get("GMAIL_POLL_SECONDS")
+        or os.environ.get("SAPIENT_GMAIL_POLL_SECONDS")
+        or "12"
+    )
+    try:
+        return max(2, int(raw))
+    except (TypeError, ValueError):
+        return 12
 
 
 def make_state(login: str) -> str:
@@ -284,6 +297,25 @@ async def create_calendar_event(user: dict[str, Any], payload: dict[str, Any]) -
     }
 
 
+async def delete_calendar_event(user: dict[str, Any], event_id: str) -> dict[str, Any]:
+    """Remove a single calendar event so demo fixtures can be cleaned up."""
+    if not user.get("google_tokens_enc"):
+        return {"success": False, "skipped": True, "detail": "Google is not connected"}
+    safe_id = quote(str(event_id or "").strip(), safe="")
+    if not safe_id:
+        raise ValueError("event_id is required")
+    token, _ = await valid_access_token(user)
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        response = await client.delete(
+            f"{CALENDAR_URL}/{safe_id}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        if response.status_code == 404:
+            return {"success": False, "event_id": event_id, "detail": "Event not found"}
+        response.raise_for_status()
+    return {"success": True, "deleted": True, "event_id": event_id}
+
+
 def _decode_body(payload: dict[str, Any]) -> str:
     data = payload.get("data")
     if not data:
@@ -402,10 +434,10 @@ async def poll_once() -> int:
 
 
 async def poll_forever(stop: asyncio.Event) -> None:
-    interval = max(10, int(os.environ.get("SAPIENT_GMAIL_POLL_SECONDS", "60")))
-    # Let the API finish bootstrapping before the first external call.
+    interval = poll_interval_seconds()
+    # Let the API finish bootstrapping, but keep the first live poll fast.
     try:
-        await asyncio.wait_for(stop.wait(), timeout=15)
+        await asyncio.wait_for(stop.wait(), timeout=min(5, interval))
         return
     except asyncio.TimeoutError:
         pass
