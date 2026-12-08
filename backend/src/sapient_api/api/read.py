@@ -53,7 +53,12 @@ def _visible(events: list[dict[str, Any]], staff_id: str | None) -> list[dict[st
         event
         for event in dedupe(events)
         if str(event.get("status") or "new") != "archived"
-        and (not staff_id or staff_id in (event.get("receivers") or []))
+        and (
+            not staff_id
+            or not event.get("receivers")
+            or staff_id in (event.get("receivers") or [])
+            or str(event.get("source_system") or "") in {"whatsapp", "imap", "gmail"}
+        )
     ]
 
 
