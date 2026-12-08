@@ -45,11 +45,12 @@
   --color-tint-teal: rgba(225,245,238,0.75);
   --color-tint-amber: rgba(250,238,218,0.45);
   --color-overlay-amber: rgba(244,181,63,0.24);
-  --color-overlay-amber-strong: rgba(244,181,63,0.30);
+  --color-overlay-amber-strong: rgba(254,243,199,0.96);
   --color-overlay-amber-border: #E7A21A;
   --color-overlay-amber-dashed: rgba(231,162,26,0.45);
-  --color-overlay-amber-text: #8A5A00;
+  --color-overlay-amber-text: #78350F;
   --color-overlay-amber-hover: #d19318;
+  --color-overlay-google-bg: rgba(230,241,251,0.96);
   --color-card-blue: #60A5FA;
   --color-card-red: #F87171;
   --color-brand-teal-hover: #209e8a;
@@ -66,6 +67,7 @@
   --color-login-glow-1: rgba(225,245,238,0.75);
   --color-login-glow-2: rgba(238,237,254,0.6);
   --color-dialog-header-bg: linear-gradient(135deg,rgba(250,238,218,0.95),rgba(255,255,255,0.95));
+  --color-toast-header-bg: linear-gradient(135deg,rgba(226,245,241,0.95),rgba(255,255,255,0.95));
   --color-on-brand: #fff;
 
   --radius-xl: 16px;
@@ -123,11 +125,12 @@
   --color-tint-teal: rgba(63,199,163,0.10);
   --color-tint-amber: rgba(229,167,59,0.12);
   --color-overlay-amber: rgba(244,181,63,0.18);
-  --color-overlay-amber-strong: rgba(244,181,63,0.22);
-  --color-overlay-amber-border: #e7a21a;
-  --color-overlay-amber-dashed: rgba(231,162,26,0.45);
-  --color-overlay-amber-text: #f3c67c;
-  --color-overlay-amber-hover: #d79116;
+  --color-overlay-amber-strong: rgba(59,44,16,0.96);
+  --color-overlay-amber-border: #f59e0b;
+  --color-overlay-amber-dashed: rgba(245,158,11,0.45);
+  --color-overlay-amber-text: #fde68a;
+  --color-overlay-amber-hover: #d97706;
+  --color-overlay-google-bg: rgba(23,43,68,0.96);
   --color-card-blue: #2e6397;
   --color-card-red: #b65353;
   --color-brand-teal-hover: #2db899;
@@ -143,7 +146,8 @@
   --color-glass: rgba(30,29,26,0.94);
   --color-login-glow-1: rgba(63,199,163,0.10);
   --color-login-glow-2: rgba(143,134,234,0.10);
-  --color-dialog-header-bg: linear-gradient(135deg, rgba(229,167,59,0.16), rgba(30,29,26,0.98));
+  --color-dialog-header-bg: linear-gradient(135deg, rgba(229,167,59,0.20), rgba(30,29,26,0.98));
+  --color-toast-header-bg: linear-gradient(135deg, rgba(63,199,163,0.18), rgba(30,29,26,0.98));
   --color-on-brand: #151412;
 
   --shadow-card: 0 1px 3px rgba(0,0,0,0.30), 0 8px 24px rgba(0,0,0,0.22);
@@ -352,7 +356,11 @@ body {
   cursor: default;
 }
 
-/* Soft tinted panel used by the HITL scheduling dialog. */
+/* Soft tinted panels used by the HITL scheduling dialog and live toast. */
 .dialog-header {
   background: var(--color-dialog-header-bg);
+}
+
+.toast-header {
+  background: var(--color-toast-header-bg);
 }

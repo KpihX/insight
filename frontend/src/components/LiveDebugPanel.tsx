@@ -7,7 +7,7 @@ export default function LiveDebugPanel() {
   if (!DEBUG_LIVE_EVENTS) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-[140] w-[420px] max-w-[calc(100vw-2rem)] rounded-2xl border border-[rgba(0,0,0,0.08)] bg-[rgba(255,255,255,0.96)] shadow-[0_20px_60px_rgba(0,0,0,0.18)] backdrop-blur-md overflow-hidden">
+    <div className="fixed bottom-4 right-4 z-[140] w-[420px] max-w-[calc(100vw-2rem)] rounded-2xl border border-border-light bg-glass shadow-toast backdrop-blur-md overflow-hidden">
       <div className="px-4 py-3 border-b border-border-light bg-surface2">
         <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-text-3">Live debug</div>
         <div className="mt-1 text-[12px] text-text-2">

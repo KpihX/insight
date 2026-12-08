@@ -374,7 +374,7 @@ export default function Tasks() {
                 </button>
                 <button 
                   type="submit"
-                  className="px-4 py-2 rounded-lg text-[13px] font-semibold text-white bg-brand-teal hover:bg-brand-teal-hover transition-colors"
+                  className="px-4 py-2 rounded-lg text-[13px] font-semibold text-on-brand bg-brand-teal hover:bg-brand-teal-hover transition-colors"
                 >
                   Add Task
                 </button>

@@ -446,7 +446,7 @@ export default function Inbox() {
                     onClick={() => setReplyMode('manual')}
                     className={`px-4 py-2 rounded-lg text-[13px] font-semibold transition-colors border-[0.5px] ${
                       replyMode === 'manual' 
-                        ? 'bg-text-main text-white border-text-main' 
+                        ? 'bg-text-main text-surface border-text-main' 
                         : 'text-text-main border-border-strong hover:bg-surface2'
                     }`}
                   >
@@ -524,7 +524,7 @@ export default function Inbox() {
             </button>
             <button 
               onClick={() => handleAction('reply')}
-              className="px-4 py-2 rounded-lg text-[13px] font-semibold text-white bg-brand-teal hover:bg-[#209e8a] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 rounded-lg text-[13px] font-semibold text-on-brand bg-brand-teal hover:bg-brand-teal-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Send
             </button>

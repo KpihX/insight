@@ -51,7 +51,7 @@ function Card({
 const inputClass =
   'w-full bg-bg border-[0.5px] border-border-strong rounded-lg px-3 py-2 text-[13px] text-text-main focus:outline-none focus:border-brand-teal disabled:opacity-60';
 const primaryButton =
-  'px-4 py-2 rounded-lg text-[13px] font-semibold text-white bg-brand-teal hover:bg-[#209e8a] transition-colors disabled:opacity-50';
+  'px-4 py-2 rounded-lg text-[13px] font-semibold text-on-brand bg-brand-teal hover:bg-brand-teal-hover transition-colors disabled:opacity-50';
 const secondaryButton =
   'px-4 py-2 rounded-lg text-[13px] font-semibold text-text-main border-[0.5px] border-border-strong hover:bg-surface2 transition-colors disabled:opacity-50';
 

@@ -387,7 +387,7 @@ export default function Home() {
                   onClick={() => setSortMode(mode as any)}
                   className={`text-[11px] px-[9px] py-[3px] rounded-md border-[0.5px] font-sans transition-colors duration-150 capitalize ${
                     sortMode === mode 
-                      ? 'bg-text-main text-white border-text-main' 
+                      ? 'bg-text-main text-surface border-text-main' 
                       : 'bg-transparent text-text-2 border-border-strong hover:bg-bg'
                   }`}
                 >

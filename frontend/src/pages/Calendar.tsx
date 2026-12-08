@@ -110,10 +110,10 @@ export default function Calendar() {
 
   const getEventColorClass = (event: ScheduleEvent) => {
     if (event.variant === 'google') {
-      return 'bg-brand-blue-bg border-brand-blue text-brand-blue-text shadow-[0_8px_20px_rgba(24,95,165,0.14)]';
+      return 'bg-overlay-google-bg border-brand-blue text-brand-blue-text shadow-[0_8px_20px_rgba(24,95,165,0.16)] z-10';
     }
     if (event.variant === 'overlay') {
-      return 'bg-[rgba(244,181,63,0.30)] border-[#E7A21A] text-[#8A5A00] shadow-[0_10px_24px_rgba(231,162,26,0.18)] backdrop-blur-[1px] z-20';
+      return 'bg-overlay-amber-strong border-overlay-amber-border text-overlay-amber-text shadow-overlay-amber z-20';
     }
 
     switch (event.type) {
@@ -274,7 +274,7 @@ export default function Calendar() {
       </div>
 
       {isModalOpen && (
-        <div className="absolute inset-0 bg-black/10 z-50 flex items-center justify-center">
+        <div className="absolute inset-0 bg-scrim-soft z-50 flex items-center justify-center">
           <div className="bg-surface rounded-xl border-[0.5px] border-border-light shadow-card w-[400px] max-h-[90vh] overflow-y-auto">
             <div className="p-4 border-b-[0.5px] border-border-light flex items-center justify-between bg-surface2 sticky top-0 z-10">
               <div className="text-[15px] font-bold text-text-main">Add New Event</div>
@@ -397,7 +397,7 @@ export default function Calendar() {
                 >
                   Cancel
                 </button>
-                <button type="submit" className="px-4 py-2 rounded-lg text-[13px] font-semibold text-white bg-brand-teal hover:bg-[#209e8a] transition-colors">
+                <button type="submit" className="px-4 py-2 rounded-lg text-[13px] font-semibold text-on-brand bg-brand-teal hover:bg-brand-teal-hover transition-colors">
                   Add Event
                 </button>
               </div>
@@ -407,7 +407,7 @@ export default function Calendar() {
       )}
 
       {selectedEvent && (
-        <div className="absolute inset-0 bg-black/10 z-50 flex items-center justify-center">
+        <div className="absolute inset-0 bg-scrim-soft z-50 flex items-center justify-center">
           <div className="bg-surface rounded-xl border-[0.5px] border-border-light shadow-card w-[360px] overflow-hidden">
             <div className={`p-4 border-b-[0.5px] border-border-light flex items-center justify-between ${getEventColorClass(selectedEvent).split(' ')[0]}`}>
               <div className="text-[15px] font-bold">{selectedEvent.title}</div>
