@@ -12,6 +12,7 @@ import Tasks from './pages/Tasks';
 import Calendar from './pages/Calendar';
 import Settings from './pages/Settings';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import { GoogleCalendarProvider } from './contexts/GoogleCalendarContext';
 import { TasksProvider } from './contexts/TasksContext';
 import { SchedulePatchProvider } from './contexts/SchedulePatchContext';
@@ -54,8 +55,10 @@ function Gate() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <Gate />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <Gate />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

@@ -106,7 +106,7 @@ export default function Home() {
         onClick={() => toggleTaskDone(item.id)}
         className={`flex items-start gap-[10px] p-[9px_10px] rounded-[10px] mb-[5px] border-[0.5px] cursor-pointer transition-colors duration-150 ${
           isUrgent 
-            ? 'bg-brand-red-bg border-[rgba(226,75,74,0.15)] hover:bg-[#f8dede]' 
+            ? 'bg-brand-red-bg border-brand-red-border-soft hover:bg-red-bg-hover' 
             : 'bg-surface2 border-border-light hover:bg-bg'
         }`}
       >
@@ -312,7 +312,7 @@ export default function Home() {
               <div className="w-2 h-2 rounded-[2px] shrink-0 bg-brand-red" /> New
             </div>
             <div className="flex items-center gap-[5px] text-[11px] text-text-3">
-              <div className="w-2 h-2 rounded-[2px] shrink-0 bg-[#E7A21A]" /> Sapient-AI overlay
+              <div className="w-2 h-2 rounded-[2px] shrink-0 bg-overlay-amber-border" /> Sapient-AI overlay
             </div>
             <div className="flex items-center gap-[5px] text-[11px] text-text-3">
               <div className="w-2 h-2 rounded-[2px] shrink-0 bg-brand-blue" /> Google Calendar
@@ -331,7 +331,7 @@ export default function Home() {
                       const cardClass = event.variant === 'google'
                         ? 'bg-brand-blue-bg border-brand-blue text-brand-blue-text'
                         : event.variant === 'overlay'
-                          ? 'bg-[rgba(244,181,63,0.24)] border-[#E7A21A] text-[#8A5A00]'
+                          ? 'bg-overlay-amber border-overlay-amber-border text-overlay-amber-text'
                         : event.type === 'class'
                           ? 'bg-brand-teal-bg border-brand-teal text-brand-teal-text'
                           : event.type === 'meeting'
@@ -426,9 +426,9 @@ export default function Home() {
           
           if (nextTask) {
             return (
-              <div className="bg-brand-red-bg rounded-xl border-[0.5px] border-[rgba(226,75,74,0.2)] p-4 px-[18px] shadow-card">
+              <div className="bg-brand-red-bg rounded-xl border-[0.5px] border-brand-red-border p-4 px-[18px] shadow-card">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-3 mb-3">Urgent Task</div>
-                <div className="flex items-center gap-[10px] p-[10px] bg-[rgba(255,255,255,0.6)] rounded-[10px] border-[0.5px] border-[rgba(226,75,74,0.15)]">
+                <div className="flex items-center gap-[10px] p-[10px] bg-tint-white rounded-[10px] border-[0.5px] border-brand-red-border-soft">
                   <div className="w-8 h-8 rounded-lg bg-brand-red flex items-center justify-center shrink-0">
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="white" strokeWidth="1.6">
                       <circle cx="8" cy="8" r="6"/><path d="M8 4.5v4l2.5 1.5" strokeLinecap="round"/>
@@ -445,9 +445,9 @@ export default function Home() {
           
           if (nextNotableSchedule) {
             return (
-              <div className="bg-brand-purple-bg rounded-xl border-[0.5px] border-[rgba(83,74,183,0.2)] p-4 px-[18px] shadow-card">
+              <div className="bg-brand-purple-bg rounded-xl border-[0.5px] border-brand-purple-border p-4 px-[18px] shadow-card">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-3 mb-3">Upcoming Priority</div>
-                <div className="flex items-center gap-[10px] p-[10px] bg-[rgba(255,255,255,0.6)] rounded-[10px] border-[0.5px] border-[rgba(83,74,183,0.15)]">
+                <div className="flex items-center gap-[10px] p-[10px] bg-tint-white rounded-[10px] border-[0.5px] border-brand-purple-border-soft">
                   <div className="w-8 h-8 rounded-lg bg-brand-purple flex items-center justify-center shrink-0">
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="white" strokeWidth="1.6">
                       <circle cx="8" cy="8" r="6"/><path d="M8 4.5v4l2.5 1.5" strokeLinecap="round"/>
@@ -466,9 +466,9 @@ export default function Home() {
 
           if (!USE_REAL_API) {
             return (
-              <div className="bg-brand-teal-bg rounded-xl border-[0.5px] border-[rgba(56,163,165,0.2)] p-4 px-[18px] shadow-card">
+              <div className="bg-brand-teal-bg rounded-xl border-[0.5px] border-brand-teal-border p-4 px-[18px] shadow-card">
                     <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-3 mb-3">Upcoming priority</div>
-                <div className="flex items-center gap-[10px] p-[10px] bg-[rgba(255,255,255,0.6)] rounded-[10px] border-[0.5px] border-[rgba(56,163,165,0.15)]">
+                <div className="flex items-center gap-[10px] p-[10px] bg-tint-white rounded-[10px] border-[0.5px] border-brand-teal-border-soft">
                   <div className="w-8 h-8 rounded-lg bg-brand-teal flex items-center justify-center shrink-0">
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="white" strokeWidth="1.6">
                       <circle cx="8" cy="8" r="6"/><path d="M8 4.5v4l2.5 1.5" strokeLinecap="round"/>

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowRight, LockKeyhole, UserRound } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import ThemeToggle from './ThemeToggle';
 
 interface LoginProps {
   onLogin: (login: string, password: string) => Promise<void>;
@@ -29,6 +30,9 @@ export default function Login({ onLogin }: LoginProps) {
 
   return (
     <div className="login-screen">
+      <div className="absolute top-5 right-5">
+        <ThemeToggle />
+      </div>
       <form className="login-card" onSubmit={handleSubmit}>
         <img
           src="/sapient-ai-logo.png"

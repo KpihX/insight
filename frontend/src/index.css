@@ -39,8 +39,118 @@
   --color-brand-green-bg: #EAF3DE;
   --color-brand-green-text: #27500A;
 
+  /* Semantic tokens for surfaces that previously used hard-coded colours.
+     The light values below are byte-for-byte the values used before dark mode. */
+  --color-tint-white: rgba(255,255,255,0.6);
+  --color-tint-teal: rgba(225,245,238,0.75);
+  --color-tint-amber: rgba(250,238,218,0.45);
+  --color-overlay-amber: rgba(244,181,63,0.24);
+  --color-overlay-amber-strong: rgba(244,181,63,0.30);
+  --color-overlay-amber-border: #E7A21A;
+  --color-overlay-amber-dashed: rgba(231,162,26,0.45);
+  --color-overlay-amber-text: #8A5A00;
+  --color-overlay-amber-hover: #d19318;
+  --color-card-blue: #60A5FA;
+  --color-card-red: #F87171;
+  --color-brand-teal-hover: #209e8a;
+  --color-red-bg-hover: #f8dede;
+  --color-brand-red-border: rgba(226,75,74,0.2);
+  --color-brand-red-border-soft: rgba(226,75,74,0.15);
+  --color-brand-purple-border: rgba(83,74,183,0.2);
+  --color-brand-purple-border-soft: rgba(83,74,183,0.15);
+  --color-brand-teal-border: rgba(56,163,165,0.2);
+  --color-brand-teal-border-soft: rgba(56,163,165,0.15);
+  --color-scrim: rgba(20,17,10,0.18);
+  --color-scrim-soft: rgba(0,0,0,0.1);
+  --color-glass: rgba(255,255,255,0.96);
+  --color-login-glow-1: rgba(225,245,238,0.75);
+  --color-login-glow-2: rgba(238,237,254,0.6);
+  --color-dialog-header-bg: linear-gradient(135deg,rgba(250,238,218,0.95),rgba(255,255,255,0.95));
+  --color-on-brand: #fff;
+
   --radius-xl: 16px;
   --shadow-card: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+  --shadow-dialog: 0 24px 80px rgba(0,0,0,0.16);
+  --shadow-toast: 0 20px 60px rgba(0,0,0,0.18);
+  --shadow-login: 0 24px 70px rgba(0,0,0,0.07);
+  --shadow-overlay-amber: 0 10px 24px rgba(231,162,26,0.18);
+}
+
+/* --- Dark theme -----------------------------------------------------------
+   Every semantic token from @theme is remapped here, so all Tailwind
+   utilities (bg-surface, text-text-2, border-border-light, brand tints…)
+   follow the active theme automatically. Both the data attribute and the
+   class are honoured, matching how the toggle writes to <html>. */
+:root[data-theme="dark"],
+:root.dark {
+  color-scheme: dark;
+
+  --color-bg: #151412;
+  --color-surface: #1e1d1a;
+  --color-surface2: #25241f;
+  --color-border-light: rgba(255,255,255,0.09);
+  --color-border-strong: rgba(255,255,255,0.16);
+
+  --color-text-main: #f6f4ef;
+  --color-text-2: #c7c3ba;
+  --color-text-3: #918d84;
+
+  --color-brand-red: #f07473;
+  --color-brand-red-bg: rgba(240,116,115,0.13);
+  --color-brand-red-text: #ffb9b8;
+
+  --color-brand-amber: #e5a73b;
+  --color-brand-amber-bg: rgba(229,167,59,0.13);
+  --color-brand-amber-text: #f4ce8a;
+
+  --color-brand-teal: #3fc7a3;
+  --color-brand-teal-bg: rgba(63,199,163,0.13);
+  --color-brand-teal-text: #93e6cc;
+
+  --color-brand-blue: #63aeea;
+  --color-brand-blue-bg: rgba(99,174,234,0.13);
+  --color-brand-blue-text: #afd9f7;
+
+  --color-brand-purple: #8f86ea;
+  --color-brand-purple-bg: rgba(143,134,234,0.13);
+  --color-brand-purple-text: #c7c1fb;
+
+  --color-brand-green: #94c46a;
+  --color-brand-green-bg: rgba(148,196,106,0.13);
+  --color-brand-green-text: #c8e6a6;
+
+  --color-tint-white: rgba(255,255,255,0.05);
+  --color-tint-teal: rgba(63,199,163,0.10);
+  --color-tint-amber: rgba(229,167,59,0.12);
+  --color-overlay-amber: rgba(244,181,63,0.18);
+  --color-overlay-amber-strong: rgba(244,181,63,0.22);
+  --color-overlay-amber-border: #e7a21a;
+  --color-overlay-amber-dashed: rgba(231,162,26,0.45);
+  --color-overlay-amber-text: #f3c67c;
+  --color-overlay-amber-hover: #d79116;
+  --color-card-blue: #2e6397;
+  --color-card-red: #b65353;
+  --color-brand-teal-hover: #2db899;
+  --color-red-bg-hover: rgba(240,116,115,0.20);
+  --color-brand-red-border: rgba(240,116,115,0.28);
+  --color-brand-red-border-soft: rgba(240,116,115,0.18);
+  --color-brand-purple-border: rgba(143,134,234,0.28);
+  --color-brand-purple-border-soft: rgba(143,134,234,0.18);
+  --color-brand-teal-border: rgba(63,199,163,0.28);
+  --color-brand-teal-border-soft: rgba(63,199,163,0.18);
+  --color-scrim: rgba(0,0,0,0.66);
+  --color-scrim-soft: rgba(0,0,0,0.58);
+  --color-glass: rgba(30,29,26,0.94);
+  --color-login-glow-1: rgba(63,199,163,0.10);
+  --color-login-glow-2: rgba(143,134,234,0.10);
+  --color-dialog-header-bg: linear-gradient(135deg, rgba(229,167,59,0.16), rgba(30,29,26,0.98));
+  --color-on-brand: #151412;
+
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.30), 0 8px 24px rgba(0,0,0,0.22);
+  --shadow-dialog: 0 24px 80px rgba(0,0,0,0.50);
+  --shadow-toast: 0 20px 60px rgba(0,0,0,0.50);
+  --shadow-login: 0 24px 70px rgba(0,0,0,0.45);
+  --shadow-overlay-amber: 0 10px 24px rgba(231,162,26,0.12);
 }
 
 body {
@@ -89,16 +199,67 @@ body {
   animation: live-toast-in 8.4s ease forwards;
 }
 
+/* --- Theme toggle ----------------------------------------------------------
+   A quiet, circular icon button that cross-fades between a Moon (light mode)
+   and a Sun (dark mode). Used in the app navbar and on the login screen. */
+.theme-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 0.5px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+.theme-toggle:hover {
+  background: var(--color-surface2);
+  color: var(--color-text-main);
+  border-color: var(--color-text-3);
+}
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--color-brand-teal);
+  outline-offset: 2px;
+}
+.theme-toggle svg {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  transition: opacity 220ms ease, transform 320ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.theme-toggle[data-mode="light"] .theme-icon-sun {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+}
+.theme-toggle[data-mode="light"] .theme-icon-moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+.theme-toggle[data-mode="dark"] .theme-icon-sun {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+.theme-toggle[data-mode="dark"] .theme-icon-moon {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.5);
+}
+
 /* --- Sign-in screen (same warm, lightweight aesthetic) --------------------- */
 .login-screen {
+  position: relative;
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px;
   background:
-    radial-gradient(circle at 20% 15%, rgba(225, 245, 238, 0.75), transparent 45%),
-    radial-gradient(circle at 85% 80%, rgba(238, 237, 254, 0.6), transparent 45%),
+    radial-gradient(circle at 20% 15%, var(--color-login-glow-1), transparent 45%),
+    radial-gradient(circle at 85% 80%, var(--color-login-glow-2), transparent 45%),
     var(--color-bg);
 }
 
@@ -113,7 +274,7 @@ body {
   background: var(--color-surface);
   border: 0.5px solid var(--color-border-light);
   border-radius: 24px;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.07);
+  box-shadow: var(--shadow-login);
 }
 
 .login-field {
@@ -175,7 +336,7 @@ body {
   border: 0;
   border-radius: 12px;
   background: var(--color-brand-teal);
-  color: #fff;
+  color: var(--color-on-brand);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -183,10 +344,15 @@ body {
 }
 
 .login-submit:hover:not(:disabled) {
-  background: #209e8a;
+  background: var(--color-brand-teal-hover);
 }
 
 .login-submit:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+/* Soft tinted panel used by the HITL scheduling dialog. */
+.dialog-header {
+  background: var(--color-dialog-header-bg);
 }

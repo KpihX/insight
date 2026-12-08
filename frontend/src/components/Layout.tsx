@@ -9,6 +9,7 @@ import {
   LogOut,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import ThemeToggle from './ThemeToggle';
 import SchedulePatchDialog from './SchedulePatchDialog';
 import LiveEventToast from './LiveEventToast';
 import LiveDebugPanel from './LiveDebugPanel';
@@ -68,6 +69,7 @@ export default function Layout() {
         </div>
 
         <div className="flex items-center gap-[10px] ml-auto relative">
+          <ThemeToggle />
           <span className="text-[11px] px-[9px] py-[3px] rounded-full bg-brand-teal-bg text-brand-teal-text font-medium capitalize">
             {user?.role || 'guest'}
           </span>

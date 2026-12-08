@@ -204,7 +204,7 @@ export default function Inbox() {
   return (
     <div className="flex h-[calc(100vh-92px)] gap-4 w-full relative">
       {showSuccessBanner && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 bg-brand-green text-white px-4 py-2 rounded-lg shadow-lg text-[13px] font-semibold flex items-center gap-2 animate-in fade-in slide-in-from-top-4">
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 bg-brand-green text-on-brand px-4 py-2 rounded-lg shadow-lg text-[13px] font-semibold flex items-center gap-2 animate-in fade-in slide-in-from-top-4">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M13.333 4L6 11.333 2.667 8" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
@@ -436,7 +436,7 @@ export default function Inbox() {
                     onClick={() => setReplyMode('ai')}
                     className={`px-4 py-2 rounded-lg text-[13px] font-semibold transition-colors border-[0.5px] ${
                       replyMode === 'ai' 
-                        ? 'bg-brand-purple text-white border-brand-purple' 
+                        ? 'bg-brand-purple text-on-brand border-brand-purple' 
                         : 'text-text-main border-border-strong hover:bg-surface2'
                     }`}
                   >
@@ -456,7 +456,7 @@ export default function Inbox() {
               )}
               <button 
                 onClick={() => handleAction('archive')}
-                className="px-4 py-2 rounded-lg text-[13px] font-semibold text-brand-red-text border-[0.5px] border-border-strong hover:bg-[#f8dede] transition-colors"
+                className="px-4 py-2 rounded-lg text-[13px] font-semibold text-brand-red-text border-[0.5px] border-border-strong hover:bg-red-bg-hover transition-colors"
               >
                 Delete
               </button>
@@ -518,7 +518,7 @@ export default function Inbox() {
             )}
             <button 
               onClick={() => setReplyMode(null)}
-              className="px-4 py-2 rounded-lg text-[13px] font-semibold text-brand-red-text border-[0.5px] border-border-strong hover:bg-[#f8dede] transition-colors"
+              className="px-4 py-2 rounded-lg text-[13px] font-semibold text-brand-red-text border-[0.5px] border-border-strong hover:bg-red-bg-hover transition-colors"
             >
               {replyMode === 'ai' ? 'Delete' : 'Discard'}
             </button>

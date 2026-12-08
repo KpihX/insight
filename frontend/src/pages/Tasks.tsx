@@ -171,9 +171,9 @@ export default function Tasks() {
           
           {/* Urgent Reminder (Copied from Home) */}
           {pendingUrgentTasks.length > 0 ? (
-            <div className="bg-brand-red-bg rounded-xl border-[0.5px] border-[rgba(226,75,74,0.2)] p-4 px-[18px] shadow-card">
+            <div className="bg-brand-red-bg rounded-xl border-[0.5px] border-brand-red-border p-4 px-[18px] shadow-card">
               <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-3 mb-3">Reminder</div>
-              <div className="flex items-center gap-[10px] p-[10px] bg-[rgba(255,255,255,0.6)] rounded-[10px] border-[0.5px] border-[rgba(226,75,74,0.15)]">
+              <div className="flex items-center gap-[10px] p-[10px] bg-tint-white rounded-[10px] border-[0.5px] border-brand-red-border-soft">
                 <div className="w-8 h-8 rounded-lg bg-brand-red flex items-center justify-center shrink-0">
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="white" strokeWidth="1.6">
                     <circle cx="8" cy="8" r="6"/><path d="M8 4.5v4l2.5 1.5" strokeLinecap="round"/>
@@ -188,9 +188,9 @@ export default function Tasks() {
               </div>
             </div>
           ) : highlightedCalendarPatch?.should_render ? (
-            <div className="bg-brand-purple-bg rounded-xl border-[0.5px] border-[rgba(83,74,183,0.2)] p-4 px-[18px] shadow-card">
+            <div className="bg-brand-purple-bg rounded-xl border-[0.5px] border-brand-purple-border p-4 px-[18px] shadow-card">
               <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-3 mb-3">Upcoming Meeting</div>
-              <div className="flex items-center gap-[10px] p-[10px] bg-[rgba(255,255,255,0.6)] rounded-[10px] border-[0.5px] border-[rgba(83,74,183,0.15)]">
+              <div className="flex items-center gap-[10px] p-[10px] bg-tint-white rounded-[10px] border-[0.5px] border-brand-purple-border-soft">
                 <div className="w-8 h-8 rounded-lg bg-brand-purple flex items-center justify-center shrink-0">
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="white" strokeWidth="1.6">
                     <circle cx="8" cy="8" r="6"/><path d="M8 4.5v4l2.5 1.5" strokeLinecap="round"/>
@@ -205,9 +205,9 @@ export default function Tasks() {
               </div>
             </div>
           ) : (
-            <div className="bg-brand-teal-bg rounded-xl border-[0.5px] border-[rgba(56,163,165,0.2)] p-4 px-[18px] shadow-card">
+            <div className="bg-brand-teal-bg rounded-xl border-[0.5px] border-brand-teal-border p-4 px-[18px] shadow-card">
               <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-3 mb-3">Reminder</div>
-              <div className="flex items-center gap-[10px] p-[10px] bg-[rgba(255,255,255,0.6)] rounded-[10px] border-[0.5px] border-[rgba(56,163,165,0.15)]">
+              <div className="flex items-center gap-[10px] p-[10px] bg-tint-white rounded-[10px] border-[0.5px] border-brand-teal-border-soft">
                 <div className="w-8 h-8 rounded-lg bg-brand-teal flex items-center justify-center shrink-0">
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="white" strokeWidth="1.6">
                     <circle cx="8" cy="8" r="6"/><path d="M8 4.5v4l2.5 1.5" strokeLinecap="round"/>
@@ -222,7 +222,7 @@ export default function Tasks() {
           )}
 
           {/* Add Task */}
-          <div className="bg-[#60A5FA] rounded-xl p-5 shadow-sm text-white">
+          <div className="bg-card-blue rounded-xl p-5 shadow-sm text-white">
             <div className="text-[14px] font-bold uppercase tracking-wider mb-3">Add Task</div>
             <button 
               onClick={() => setIsModalOpen(true)}
@@ -236,7 +236,7 @@ export default function Tasks() {
           </div>
 
           {/* Urgent Tasks */}
-          <div className="bg-[#F87171] rounded-xl p-5 shadow-sm text-white flex-1 min-h-[200px]">
+          <div className="bg-card-red rounded-xl p-5 shadow-sm text-white flex-1 min-h-[200px]">
             <div className="text-[14px] font-bold uppercase tracking-wider mb-4">Urgent</div>
             <div className="flex flex-col gap-1">
               {urgentTasks.length > 0 ? (
@@ -309,7 +309,7 @@ export default function Tasks() {
 
       {/* Add Task Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-scrim backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-surface w-full max-w-[400px] rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             <div className="px-5 py-4 border-b-[0.5px] border-border-light flex items-center justify-between bg-surface2">
               <h3 className="font-display text-[18px] text-text-main">Add New Task</h3>
@@ -374,7 +374,7 @@ export default function Tasks() {
                 </button>
                 <button 
                   type="submit"
-                  className="px-4 py-2 rounded-lg text-[13px] font-semibold text-white bg-brand-teal hover:bg-[#209e8a] transition-colors"
+                  className="px-4 py-2 rounded-lg text-[13px] font-semibold text-white bg-brand-teal hover:bg-brand-teal-hover transition-colors"
                 >
                   Add Task
                 </button>
